@@ -1,0 +1,13 @@
+{
+  "name": "hyperledger-fabric-aeronautico-frontend",
+  "version": "2.0.0",
+  "description": "Frontend dashboard for Hyperledger Fabric Aeronautico System",
+  "scripts": {
+    "start": "live-server --port=3000 --host=localhost --open=/index.html --cors",
+    "build": "echo 'Frontend is pure HTML/CSS/JS - no build needed'",
+    "dev": "live-server --port=3000 --host=localhost --open=/index.html --cors --watch=."
+  },
+  "devDependencies": {
+    "live-server": "^1.2.2"
+  }
+}

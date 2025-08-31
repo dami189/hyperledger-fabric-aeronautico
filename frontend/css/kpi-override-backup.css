@@ -1,0 +1,74 @@
+/* OVERRIDE FORZADO PARA VISIBILIDAD DE KPIs */
+/* ============================================ */
+
+/* Forzar color verde brillante en todos los valores de métricas */
+.metric-value,
+#total-aircraft,
+#operational-aircraft, 
+#annual-savings,
+#current-roi,
+#active-flights,
+#blockchain-blocks {
+    color: #22c55e !important;
+    font-weight: 700 !important;
+    font-size: 2.2rem !important;
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+}
+
+/* Asegurar que los títulos también sean visibles */
+.metric-title {
+    color: #4a5568 !important;
+    font-weight: 600 !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+}
+
+/* Forzar visibilidad de todas las tarjetas KPI */
+.metric-card {
+    background: #ffffff !important;
+    color: #1a202c !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+}
+
+/* Asegurar que los headers de métricas sean visibles */
+.metric-header {
+    visibility: visible !important;
+    opacity: 1 !important;
+}
+
+/* Forzar color para iconos */
+.metric-icon {
+    color: #3182ce !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+}
+
+/* Override para asegurar que todos los textos principales sean visibles */
+h1, h2, h3, h4, h5, h6 {
+    color: #1a202c !important;
+    visibility: visible !important;
+}
+
+/* Títulos de secciones */
+.section-title {
+    color: #1a202c !important;
+    visibility: visible !important;
+}
+
+/* Texto de tabla */
+.fleet-table th {
+    color: #1a202c !important;
+    background-color: #edf2f7 !important;
+}
+
+.fleet-table td {
+    color: #4a5568 !important;
+}
+
+/* Debug: agregar bordes temporales para ver las cajas */
+.metric-card {
+    border: 2px solid #22c55e !important;
+}

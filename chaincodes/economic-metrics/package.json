@@ -1,0 +1,16 @@
+{
+    "name": "economic-metrics",
+    "version": "2.0.0",
+    "description": "Economic Metrics and ROI Calculation Chaincode",
+    "main": "index.js",
+    "engines": {
+        "node": ">=16.0.0"
+    },
+    "scripts": {
+        "start": "fabric-chaincode-node start"
+    },
+    "dependencies": {
+        "fabric-contract-api": "^2.4.1",
+        "fabric-shim": "^2.4.1"
+    }
+}

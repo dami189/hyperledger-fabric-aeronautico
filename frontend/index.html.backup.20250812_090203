@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hyperledger Fabric Aeronáutico - Dashboard</title>
+    <link rel="stylesheet" href="css/dashboard.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✈️</text></svg>">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-content">
+                <div class="header-left">
+                    <h1>🛩️ Hyperledger Fabric Aeronáutico</h1>
+                    <span class="version">v2.0.0</span>
+                </div>
+                <div class="header-right">
+                    <div class="network-status connected" id="networkStatus">
+                        <div style="width: 8px; height: 8px; border-radius: 50%; background: currentColor; animation: pulse 2s infinite;"></div>
+                        <span>Red Fabric Activa</span>
+                    </div>
+                    <div class="timestamp" id="currentTime"></div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- KPIs Dashboard -->
+            <section class="kpi-section">
+                <h2>📊 Métricas Principales</h2>
+                <div class="kpi-grid">
+                    <div class="kpi-card">
+                        <div class="kpi-value" id="registeredAircraft">847</div>
+                        <div class="kpi-label">Aeronaves Registradas</div>
+                        <div class="kpi-trend positive">+3 este mes</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-value" id="annualSavings">$2.52M</div>
+                        <div class="kpi-label">Ahorros Anuales</div>
+                        <div class="kpi-trend positive">+18% vs año anterior</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-value" id="currentROI">315%</div>
+                        <div class="kpi-label">ROI Proyectado (5 años)</div>
+                        <div class="kpi-trend positive">Sobre objetivo</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-value" id="activeFlights">23</div>
+                        <div class="kpi-label">Vuelos Activos</div>
+                        <div class="kpi-trend neutral">Tiempo real</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Network Status -->
+            <section class="network-section">
+                <h2>⛓️ Estado de la Red Blockchain</h2>
+                <div class="network-grid">
+                    <div class="network-card">
+                        <h3>Canales Activos</h3>
+                        <div class="network-value" id="activeChannels">6</div>
+                        <div class="network-detail">aeronaves, mantenimiento, vuelos, cumplimiento, económico, certificaciones</div>
+                    </div>
+                    <div class="network-card">
+                        <h3>Peers Conectados</h3>
+                        <div class="network-value" id="connectedPeers">12</div>
+                        <div class="network-detail">4 Airline + 4 Maintenance + 4 Regulator</div>
+                    </div>
+                    <div class="network-card">
+                        <h3>Orderers</h3>
+                        <div class="network-value" id="orderers">3</div>
+                        <div class="network-detail">Consenso Raft activo</div>
+                    </div>
+                    <div class="network-card">
+                        <h3>Bloques/Min</h3>
+                        <div class="network-value" id="txPerBlock">47</div>
+                        <div class="network-detail">Tiempo promedio: <span id="blockTime">2.1s</span></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Contratos Inteligentes -->
+            <section class="contracts-section">
+                <h2>📋 Contratos Inteligentes</h2>
+                <div class="contracts-grid">
+                    <div class="contract-card">
+                        <h3>✈️ AircraftRegistry</h3>
+                        <p>Registro y trazabilidad de aeronaves</p>
+                        <button class="api-button" data-contract="AircraftRegistry" data-function="getRegisteredAircraft">
+                            Consultar Aeronaves
+                        </button>
+                    </div>
+                    <div class="contract-card">
+                        <h3>🔧 MaintenanceContract</h3>
+                        <p>Mantenimiento predictivo con IA</p>
+                        <button class="api-button" data-contract="MaintenanceContract" data-function="getMaintenanceSchedule">
+                            Ver Programación
+                        </button>
+                    </div>
+                    <div class="contract-card">
+                        <h3>🛫 FlightContract</h3>
+                        <p>Tracking de vuelos en tiempo real</p>
+                        <button class="api-button" data-contract="FlightContract" data-function="getActiveFlights">
+                            Vuelos Activos
+                        </button>
+                    </div>
+                    <div class="contract-card">
+                        <h3>📋 ComplianceContract</h3>
+                        <p>Cumplimiento normativo automático</p>
+                        <button class="api-button" data-contract="ComplianceContract" data-function="checkFleetCompliance">
+                            Verificar Cumplimiento
+                        </button>
+                    </div>
+                    <div class="contract-card">
+                        <h3>💰 EconomicMetricsContract</h3>
+                        <p>Cálculos de ROI y proyecciones</p>
+                        <button class="api-button" data-contract="EconomicMetricsContract" data-function="calculateFleetROI">
+                            Calcular ROI
+                        </button>
+                    </div>
+                    <div class="contract-card">
+                        <h3>📜 CertificationContract</h3>
+                        <p>Gestión de certificaciones</p>
+                        <button class="api-button" data-contract="CertificationContract" data-function="getExpiringCertificates">
+                            Certificados por Vencer
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Fleet Management -->
+            <section class="fleet-section">
+                <h2>🚁 Gestión de Flota</h2>
+                
+                <!-- Fleet Summary -->
+                <div class="fleet-summary">
+                    <div class="fleet-stat">
+                        <span class="stat-value" id="operationalCount">782</span>
+                        <span class="stat-label">Operativas</span>
+                    </div>
+                    <div class="fleet-stat">
+                        <span class="stat-value" id="maintenanceCount">45</span>
+                        <span class="stat-label">Mantenimiento</span>
+                    </div>
+                    <div class="fleet-stat">
+                        <span class="stat-value" id="inflightCount">23</span>
+                        <span class="stat-label">En Vuelo</span>
+                    </div>
+                    <div class="fleet-stat">
+                        <span class="stat-value" id="groundedCount">7</span>
+                        <span class="stat-label">En Tierra</span>
+                    </div>
+                </div>
+
+                <!-- Fleet Table -->
+                <div class="fleet-table-container">
+                    <div class="table-controls">
+                        <input type="text" id="aircraftSearch" placeholder="Buscar aeronave..." class="search-input">
+                        <select id="statusFilter" class="status-filter">
+                            <option value="">Todos los estados</option>
+                            <option value="OPERATIONAL">Operativa</option>
+                            <option value="MAINTENANCE">Mantenimiento</option>
+                            <option value="INFLIGHT">En Vuelo</option>
+                            <option value="GROUNDED">En Tierra</option>
+                        </select>
+                    </div>
+
+                    <table class="fleet-table">
+                        <thead>
+                            <tr>
+                                <th>Aeronave</th>
+                                <th>Estado</th>
+                                <th>Horas de Vuelo</th>
+                                <th>Ahorros YTD</th>
+                                <th>ROI Actual</th>
+                                <th>Próximo Mantenimiento</th>
+                                <th>Cumplimiento</th>
+                            </tr>
+                        </thead>
+                        <tbody id="fleetTableBody">
+                            <!-- Datos serán cargados por JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- API Response Section -->
+            <section class="api-section">
+                <h2>🔗 Respuestas de Contratos Inteligentes</h2>
+                <div class="api-response-container">
+                    <div id="apiResponse" class="api-response">
+                        <div class="api-placeholder">
+                            <span class="placeholder-icon">⚡</span>
+                            <p>Haz clic en cualquier botón de contrato para ver la respuesta de la blockchain</p>
+                            <small>Los datos se obtienen directamente de Hyperledger Fabric</small>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+            <div class="footer-content">
+                <div class="footer-left">
+                    <span>© 2025 Hyperledger Fabric Aeronáutico</span>
+                    <span class="footer-separator">|</span>
+                    <span>Blockchain Enterprise Solution</span>
+                </div>
+                <div class="footer-right">
+                    <span class="last-refresh" id="lastUpdate">Última actualización: --:--:--</span>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay" style="display: none;">
+        <div class="loading-content">
+            <div class="loading-spinner"></div>
+            <p>Conectando con Hyperledger Fabric...</p>
+        </div>
+    </div>
+
+    <script src="js/dashboard.js"></script>
+</body>
+</html>

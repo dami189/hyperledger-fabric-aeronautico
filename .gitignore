@@ -1,0 +1,38 @@
+# ARCHIVOS SENSIBLES CRÍTICOS
+.env
+.env.*
+!.env.example
+
+# Material criptográfico
+crypto-config/
+**/*.key
+**/*.pem
+**/*.crt
+backend/wallet/
+**/wallet/
+organizations/
+channel-artifacts/
+
+# Dependencias
+node_modules/
+npm-debug.log*
+fabric-samples/
+bin/
+
+# Temporales y logs
+temp/
+tmp/
+logs/
+*.log
+*backup*/
+*.backup
+
+# Sistema
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Build
+build/
+dist/

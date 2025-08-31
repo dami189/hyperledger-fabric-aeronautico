@@ -1,0 +1,12 @@
+{
+  "name": "hyperledger-fabric-aeronautico-frontend",
+  "version": "1.0.0",
+  "description": "Frontend dashboard for Hyperledger Fabric Aeronautico System",
+  "scripts": {
+    "start": "./start-server.sh",
+    "dev": "./start-server.sh"
+  },
+  "devDependencies": {
+    "http-server": "^14.1.1"
+  }
+}

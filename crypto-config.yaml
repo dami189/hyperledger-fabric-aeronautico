@@ -1,0 +1,44 @@
+# crypto-config.yaml
+
+OrdererOrgs:
+  - Name: Orderer
+    Domain: aeronautico.com
+    EnableNodeOUs: true
+    Specs:
+      - Hostname: orderer
+        CommonName: orderer.aeronautico.com
+      - Hostname: orderer2
+        CommonName: orderer2.aeronautico.com
+      - Hostname: orderer3
+        CommonName: orderer3.aeronautico.com
+
+PeerOrgs:
+  - Name: Airline
+    Domain: airline.com
+    EnableNodeOUs: true
+    Template:
+      Count: 2
+      Start: 0
+      Hostname: "peer{{.Index}}"
+    Users:
+      Count: 1
+
+  - Name: Maintenance
+    Domain: maintenance.com
+    EnableNodeOUs: true
+    Template:
+      Count: 2
+      Start: 0
+      Hostname: "peer{{.Index}}"
+    Users:
+      Count: 1
+
+  - Name: Regulator
+    Domain: regulator.gov
+    EnableNodeOUs: true
+    Template:
+      Count: 2
+      Start: 0
+      Hostname: "peer{{.Index}}"
+    Users:
+      Count: 1

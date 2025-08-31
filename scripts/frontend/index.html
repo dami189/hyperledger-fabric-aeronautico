@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hyperledger Fabric Aeronáutico - Dashboard IoT</title>
+    <link rel="stylesheet" href="css/dashboard.css">
+    <link rel="icon" type="image/x-icon" href="assets/favicon.ico">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.4/moment.min.js"></script>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="header-left">
+                <h1>🛩️ Hyperledger Fabric Aeronáutico</h1>
+                <span class="subtitle">Sistema Blockchain + IoT en Tiempo Real</span>
+            </div>
+            <div class="header-right">
+                <div class="network-status connected" id="networkStatus">
+                    <div class="status-indicator"></div>
+                    <span>Red Fabric Activa</span>
+                </div>
+                <div class="iot-status connected" id="iotStatus">
+                    <div class="status-indicator"></div>
+                    <span>IoT Simulador Activo</span>
+                </div>
+                <div class="last-refresh" id="lastRefresh">
+                    Última actualización: --:--:--
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <div class="main-container">
+        <!-- Sidebar -->
+        <nav class="sidebar">
+            <div class="nav-section">
+                <h3>📊 Métricas Principales</h3>
+                <ul class="nav-links">
+                    <li><a href="#overview" class="nav-link active" data-section="overview">🏠 Resumen General</a></li>
+                    <li><a href="#iot-realtime" class="nav-link" data-section="iot-realtime">📡 IoT Tiempo Real</a></li>
+                    <li><a href="#fleet" class="nav-link" data-section="fleet">✈️ Gestión de Flota</a></li>
+                    <li><a href="#alerts" class="nav-link" data-section="alerts">🚨 Alertas y Monitoreo</a></li>
+                </ul>
+            </div>
+            
+            <div class="nav-section">
+                <h3>⛓️ Blockchain</h3>
+                <ul class="nav-links">
+                    <li><a href="#contracts" class="nav-link" data-section="contracts">📋 Contratos Inteligentes</a></li>
+                    <li><a href="#transactions" class="nav-link" data-section="transactions">🔗 Transacciones</a></li>
+                </ul>
+            </div>
+
+            <div class="nav-section">
+                <h3>📈 Analytics</h3>
+                <ul class="nav-links">
+                    <li><a href="#economics" class="nav-link" data-section="economics">💰 Métricas Económicas</a></li>
+                    <li><a href="#performance" class="nav-link" data-section="performance">⚡ Rendimiento</a></li>
+                </ul>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Overview Section -->
+            <section id="overview" class="content-section active">
+                <!-- KPI Cards -->
+                <div class="kpi-grid">
+                    <div class="kpi-card">
+                        <div class="kpi-header">
+                            <h3>Aeronaves Registradas</h3>
+                            <span class="kpi-icon">✈️</span>
+                        </div>
+                        <div class="kpi-value" id="registeredAircraft">--</div>
+                        <div class="kpi-trend positive">
+                            <span class="trend-icon">↗</span>
+                            <span class="trend-text">Operativas: <span id="operationalCount">--</span></span>
+                        </div>
+                    </div>
+
+                    <div class="kpi-card">
+                        <div class="kpi-header">
+                            <h3>Datos IoT Procesados</h3>
+                            <span class="kpi-icon">📊</span>
+                        </div>
+                        <div class="kpi-value" id="iotDataPoints">--</div>
+                        <div class="kpi-trend positive">
+                            <span class="trend-icon">↗</span>
+                            <span class="trend-text">Último minuto: <span id="iotDataRate">--</span></span>
+                        </div>
+                    </div>
+
+                    <div class="kpi-card">
+                        <div class="kpi-header">
+                            <h3>Alertas Activas</h3>
+                            <span class="kpi-icon">🚨</span>
+                        </div>
+                        <div class="kpi-value" id="activeAlerts">--</div>
+                        <div class="kpi-trend" id="alertsTrend">
+                            <span class="trend-icon">→</span>
+                            <span class="trend-text">Críticas: <span id="criticalAlerts">--</span></span>
+                        </div>
+                    </div>
+
+                    <div class="kpi-card">
+                        <div class="kpi-header">
+                            <h3>ROI Promedio</h3>
+                            <span class="kpi-icon">💰</span>
+                        </div>
+                        <div class="kpi-value" id="averageROI">315%</div>
+                        <div class="kpi-trend positive">
+                            <span class="trend-icon">↗</span>
+                            <span class="trend-text">Ahorros: $2.52M</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Real-time Charts -->
+                <div class="charts-grid">
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3>📊 Estado de Flota en Tiempo Real</h3>
+                            <div class="chart-controls">
+                                <button class="btn-sm" onclick="dashboard.refreshCharts()">🔄 Actualizar</button>
+                            </div>
+                        </div>
+                        <canvas id="fleetStatusChart"></canvas>
+                    </div>
+
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3>📈 Transmisiones IoT (Últimos 30 min)</h3>
+                        </div>
+                        <canvas id="iotTransmissionsChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Network Status -->
+                <div class="network-overview">
+                    <div class="network-card">
+                        <h3>⛓️ Estado de Red Hyperledger Fabric</h3>
+                        <div class="network-metrics">
+                            <div class="metric">
+                                <span class="metric-label">Canales Activos</span>
+                                <span class="metric-value" id="activeChannels">6</span>
+                            </div>
+                            <div class="metric">
+                                <span class="metric-label">Peers Conectados</span>
+                                <span class="metric-value" id="connectedPeers">12</span>
+                            </div>
+                            <div class="metric">
+                                <span class="metric-label">Orderers</span>
+                                <span class="metric-value" id="orderers">3</span>
+                            </div>
+                            <div class="metric">
+                                <span class="metric-label">Tx/Bloque</span>
+                                <span class="metric-value" id="txPerBlock">47</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="network-card">
+                        <h3>📡 Estado del Simulador IoT</h3>
+                        <div class="iot-metrics" id="iotMetrics">
+                            <div class="metric">
+                                <span class="metric-label">Estado</span>
+                                <span class="metric-value" id="iotSimulatorStatus">--</span>
+                            </div>
+                            <div class="metric">
+                                <span class="metric-label">Uptime</span>
+                                <span class="metric-value" id="iotUptime">--</span>
+                            </div>
+                            <div class="metric">
+                                <span class="metric-label">Tasa Éxito</span>
+                                <span class="metric-value" id="iotSuccessRate">--</span>
+                            </div>
+                            <div class="metric">
+                                <span class="metric-label">Alertas Generadas</span>
+                                <span class="metric-value" id="iotAlertsGenerated">--</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- IoT Real-time Section -->
+            <section id="iot-realtime" class="content-section">
+                <div class="section-header">
+                    <h2>📡 Datos IoT en Tiempo Real</h2>
+                    <div class="section-controls">
+                        <button class="btn-primary" onclick="dashboard.toggleIoTUpdates()">
+                            <span id="iotToggleText">⏸️ Pausar</span>
+                        </button>
+                        <button class="btn-secondary" onclick="dashboard.exportIoTData()">📊 Exportar</button>
+                    </div>
+                </div>
+
+                <!-- Aircraft Selector -->
+                <div class="aircraft-selector">
+                    <label for="selectedAircraft">Aeronave Seleccionada:</label>
+                    <select id="selectedAircraft" onchange="dashboard.selectAircraft(this.value)">
+                        <option value="">Seleccionar aeronave...</option>
+                    </select>
+                </div>
+
+                <!-- Live Sensor Data -->
+                <div class="iot-dashboard" id="iotDashboard">
+                    <!-- Dynamic content will be loaded here -->
+                </div>
+            </section>
+
+            <!-- Fleet Management Section -->
+            <section id="fleet" class="content-section">
+                <div class="section-header">
+                    <h2>✈️ Gestión de Flota</h2>
+                    <div class="section-controls">
+                        <input type="text" id="aircraftSearch" placeholder="🔍 Buscar aeronave..." class="search-input">
+                        <select id="statusFilter" class="filter-select">
+                            <option value="">Todos los estados</option>
+                            <option value="OPERATIONAL">Operativa</option>
+                            <option value="INFLIGHT">En Vuelo</option>
+                            <option value="MAINTENANCE">Mantenimiento</option>
+                            <option value="GROUNDED">En Tierra</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <table class="data-table" id="fleetTable">
+                        <thead>
+                            <tr>
+                                <th>Aeronave</th>
+                                <th>Estado</th>
+                                <th>Salud General</th>
+                                <th>Última Actualización IoT</th>
+                                <th>Alertas</th>
+                                <th>ROI</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="fleetTableBody">
+                            <!-- Dynamic content -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Alerts Section -->
+            <section id="alerts" class="content-section">
+                <div class="section-header">
+                    <h2>🚨 Alertas y Monitoreo</h2>
+                    <div class="section-controls">
+                        <button class="btn-primary" onclick="dashboard.refreshAlerts()">🔄 Actualizar</button>
+                        <button class="btn-secondary" onclick="dashboard.clearAlerts()">🗑️ Limpiar</button>
+                    </div>
+                </div>
+
+                <!-- Alert Summary -->
+                <div class="alerts-summary">
+                    <div class="alert-summary-card critical">
+                        <div class="alert-icon">🔴</div>
+                        <div class="alert-info">
+                            <div class="alert-count" id="criticalAlertsCount">0</div>
+                            <div class="alert-label">Críticas</div>
+                        </div>
+                    </div>
+                    <div class="alert-summary-card warning">
+                        <div class="alert-icon">🟡</div>
+                        <div class="alert-info">
+                            <div class="alert-count" id="warningAlertsCount">0</div>
+                            <div class="alert-label">Advertencias</div>
+                        </div>
+                    </div>
+                    <div class="alert-summary-card info">
+                        <div class="alert-icon">🔵</div>
+                        <div class="alert-info">
+                            <div class="alert-count" id="infoAlertsCount">0</div>
+                            <div class="alert-label">Informativas</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Live Alerts Feed -->
+                <div class="alerts-feed" id="alertsFeed">
+                    <!-- Dynamic alerts will be loaded here -->
+                </div>
+            </section>
+
+            <!-- Contracts Section -->
+            <section id="contracts" class="content-section">
+                <div class="section-header">
+                    <h2>📋 Contratos Inteligentes</h2>
+                </div>
+
+                <div class="contracts-grid">
+                    <div class="contract-card">
+                        <h3>🛩️ Aircraft Registry</h3>
+                        <p>Canal: aeronaves-channel</p>
+                        <div class="contract-actions">
+                            <button class="api-button" data-contract="AircraftRegistry" data-function="getRegisteredAircraft">
+                                📋 Listar Aeronaves
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="contract-card">
+                        <h3>🔧 Maintenance Contract</h3>
+                        <p>Canal: maintenance-channel</p>
+                        <div class="contract-actions">
+                            <button class="api-button" data-contract="MaintenanceContract" data-function="getSchedule">
+                                📅 Ver Cronograma
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="contract-card">
+                        <h3>🛫 Flight Tracker</h3>
+                        <p>Canal: flights-channel</p>
+                        <div class="contract-actions">
+                            <button class="api-button" data-contract="FlightContract" data-function="getActiveFlights">
+                                ✈️ Vuelos Activos
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="contract-card">
+                        <h3>📋 Compliance Check</h3>
+                        <p>Canal: compliance-channel</p>
+                        <div class="contract-actions">
+                            <button class="api-button" data-contract="ComplianceContract" data-function="checkFleetCompliance">
+                                ✅ Verificar Cumplimiento
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="contract-card">
+                        <h3>💰 Economic Metrics</h3>
+                        <p>Canal: economic-channel</p>
+                        <div class="contract-actions">
+                            <button class="api-button" data-contract="EconomicMetricsContract" data-function="calculateFleetROI">
+                                📈 Calcular ROI
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="contract-card">
+                        <h3>📜 Certification</h3>
+                        <p>Canal: certification-channel</p>
+                        <div class="contract-actions">
+                            <button class="api-button" data-contract="CertificationContract" data-function="getExpiringCertificates">
+                                📅 Certificados por Vencer
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- API Response Display -->
+                <div class="api-response" id="apiResponse">
+                    <div class="response-placeholder">
+                        💡 Haz clic en cualquier botón de contrato para ver la respuesta de la blockchain
+                    </div>
+                </div>
+            </section>
+
+            <!-- Transactions Section -->
+            <section id="transactions" class="content-section">
+                <div class="section-header">
+                    <h2>🔗 Transacciones Recientes</h2>
+                </div>
+                <div class="transactions-feed" id="transactionsFeed">
+                    <!-- Dynamic transactions will be loaded here -->
+                </div>
+            </section>
+
+            <!-- Economics Section -->
+            <section id="economics" class="content-section">
+                <div class="section-header">
+                    <h2>💰 Métricas Económicas</h2>
+                </div>
+                
+                <div class="economics-grid">
+                    <div class="economics-card">
+                        <h3>ROI Total del Sistema</h3>
+                        <div class="economics-value">315%</div>
+                        <div class="economics-detail">Proyectado a 5 años</div>
+                    </div>
+                    
+                    <div class="economics-card">
+                        <h3>Ahorros Anuales</h3>
+                        <div class="economics-value">$830K</div>
+                        <div class="economics-detail">Por aeronave</div>
+                    </div>
+                    
+                    <div class="economics-card">
+                        <h3>Payback Period</h3>
+                        <div class="economics-value">15.2</div>
+                        <div class="economics-detail">Meses</div>
+                    </div>
+                    
+                    <div class="economics-card">
+                        <h3>Reducción Costos</h3>
+                        <div class="economics-value">30%</div>
+                        <div class="economics-detail">Mantenimiento</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Performance Section -->
+            <section id="performance" class="content-section">
+                <div class="section-header">
+                    <h2>⚡ Rendimiento del Sistema</h2>
+                </div>
+                
+                <div class="performance-charts">
+                    <div class="chart-card">
+                        <h3>TPS Blockchain</h3>
+                        <canvas id="tpsChart"></canvas>
+                    </div>
+                    
+                    <div class="chart-card">
+                        <h3>Latencia API</h3>
+                        <canvas id="latencyChart"></canvas>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modals and Overlays -->
+    <div id="modalOverlay" class="modal-overlay hidden">
+        <!-- Dynamic modal content -->
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/dashboard.js"></script>
+    <script>
+        // Initialize dashboard when page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            window.dashboard = new HyperledgerDashboard();
+        });
+    </script>
+</body>
+</html>

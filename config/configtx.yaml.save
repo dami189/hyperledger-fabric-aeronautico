@@ -1,0 +1,26 @@
+
+    ComplianceChannel:
+        Consortium: AeronauticoConsortium
+        <<: *ChannelDefaults
+        Application:
+            <<: *ApplicationDefaults
+            Organizations:
+                - *Maintenance
+                - *Regulator
+
+    EconomicChannel:
+        Consortium: AeronauticoConsortium
+        <<: *ChannelDefaults
+        Application:
+            <<: *ApplicationDefaults
+            Organizations:
+                - *Airline
+
+    CertificationChannel:
+        Consortium: AeronauticoConsortium
+        <<: *ChannelDefaults
+        Application:
+            <<: *ApplicationDefaults
+            Organizations:
+                - *Regulator
+                - *Maintenance

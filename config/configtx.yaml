@@ -1,0 +1,248 @@
+# config/configtx.yaml
+
+Organizations:
+  - &OrdererOrg
+      Name: OrdererOrg
+      ID: OrdererMSP
+      MSPDir: ../crypto-config/ordererOrganizations/aeronautico.com/msp
+      Policies:
+          Readers:
+              Type: Signature
+              Rule: "OR('OrdererMSP.member')"
+          Writers:
+              Type: Signature
+              Rule: "OR('OrdererMSP.member')"
+          Admins:
+              Type: Signature
+              Rule: "OR('OrdererMSP.admin')"
+      OrdererEndpoints:
+          - orderer.aeronautico.com:7050
+          - orderer2.aeronautico.com:8050
+          - orderer3.aeronautico.com:9050
+
+  - &Airline
+      Name: AirlineMSP
+      ID: AirlineMSP
+      MSPDir: ../crypto-config/peerOrganizations/airline.com/msp
+      Policies:
+          Readers:
+              Type: Signature
+              Rule: "OR('AirlineMSP.admin', 'AirlineMSP.peer', 'AirlineMSP.client')"
+          Writers:
+              Type: Signature
+              Rule: "OR('AirlineMSP.admin', 'AirlineMSP.client')"
+          Admins:
+              Type: Signature
+              Rule: "OR('AirlineMSP.admin')"
+          Endorsement:
+              Type: Signature
+              Rule: "OR('AirlineMSP.peer')"
+      AnchorPeers:
+          - Host: peer0.airline.com
+            Port: 7051
+
+  - &Maintenance
+      Name: MaintenanceMSP
+      ID: MaintenanceMSP
+      MSPDir: ../crypto-config/peerOrganizations/maintenance.com/msp
+      Policies:
+          Readers:
+              Type: Signature
+              Rule: "OR('MaintenanceMSP.admin', 'MaintenanceMSP.peer', 'MaintenanceMSP.client')"
+          Writers:
+              Type: Signature
+              Rule: "OR('MaintenanceMSP.admin', 'MaintenanceMSP.client')"
+          Admins:
+              Type: Signature
+              Rule: "OR('MaintenanceMSP.admin')"
+          Endorsement:
+              Type: Signature
+              Rule: "OR('MaintenanceMSP.peer')"
+      AnchorPeers:
+          - Host: peer0.maintenance.com
+            Port: 11051
+
+  - &Regulator
+      Name: RegulatorMSP
+      ID: RegulatorMSP
+      MSPDir: ../crypto-config/peerOrganizations/regulator.gov/msp
+      Policies:
+          Readers:
+              Type: Signature
+              Rule: "OR('RegulatorMSP.admin', 'RegulatorMSP.peer', 'RegulatorMSP.client')"
+          Writers:
+              Type: Signature
+              Rule: "OR('RegulatorMSP.admin', 'RegulatorMSP.client')"
+          Admins:
+              Type: Signature
+              Rule: "OR('RegulatorMSP.admin')"
+          Endorsement:
+              Type: Signature
+              Rule: "OR('RegulatorMSP.peer')"
+      AnchorPeers:
+          - Host: peer0.regulator.gov
+            Port: 13051
+
+Capabilities:
+    Channel: &ChannelCapabilities
+        V2_0: true
+    Orderer: &OrdererCapabilities
+        V2_0: true
+    Application: &ApplicationCapabilities
+        V2_0: true
+
+Application: &ApplicationDefaults
+    Organizations:
+    Policies:
+        Readers:
+            Type: ImplicitMeta
+            Rule: "ANY Readers"
+        Writers:
+            Type: ImplicitMeta
+            Rule: "ANY Writers"
+        Admins:
+            Type: ImplicitMeta
+            Rule: "MAJORITY Admins"
+        LifecycleEndorsement:
+            Type: ImplicitMeta
+            Rule: "MAJORITY Endorsement"
+        Endorsement:
+            Type: ImplicitMeta
+            Rule: "MAJORITY Endorsement"
+    Capabilities:
+        <<: *ApplicationCapabilities
+
+Orderer: &OrdererDefaults
+    OrdererType: etcdraft
+    Addresses:
+        - orderer.aeronautico.com:7050
+        - orderer2.aeronautico.com:8050
+        - orderer3.aeronautico.com:9050
+    EtcdRaft:
+        Consenters:
+        - Host: orderer.aeronautico.com
+          Port: 7050
+          ClientTLSCert: ../crypto-config/ordererOrganizations/aeronautico.com/orderers/orderer.aeronautico.com/tls/server.crt
+          ServerTLSCert: ../crypto-config/ordererOrganizations/aeronautico.com/orderers/orderer.aeronautico.com/tls/server.crt
+        - Host: orderer2.aeronautico.com
+          Port: 8050
+          ClientTLSCert: ../crypto-config/ordererOrganizations/aeronautico.com/orderers/orderer2.aeronautico.com/tls/server.crt
+          ServerTLSCert: ../crypto-config/ordererOrganizations/aeronautico.com/orderers/orderer2.aeronautico.com/tls/server.crt
+        - Host: orderer3.aeronautico.com
+          Port: 9050
+          ClientTLSCert: ../crypto-config/ordererOrganizations/aeronautico.com/orderers/orderer3.aeronautico.com/tls/server.crt
+          ServerTLSCert: ../crypto-config/ordererOrganizations/aeronautico.com/orderers/orderer3.aeronautico.com/tls/server.crt
+    BatchTimeout: 2s
+    BatchSize:
+        MaxMessageCount: 10
+        AbsoluteMaxBytes: 99 MB
+        PreferredMaxBytes: 512 KB
+    Policies:
+        Readers:
+            Type: ImplicitMeta
+            Rule: "ANY Readers"
+        Writers:
+            Type: ImplicitMeta
+            Rule: "ANY Writers"
+        Admins:
+            Type: ImplicitMeta
+            Rule: "MAJORITY Admins"
+        BlockValidation:
+            Type: ImplicitMeta
+            Rule: "ANY Writers"
+    Capabilities:
+        <<: *OrdererCapabilities
+
+Channel: &ChannelDefaults
+    Policies:
+        Readers:
+            Type: ImplicitMeta
+            Rule: "ANY Readers"
+        Writers:
+            Type: ImplicitMeta
+            Rule: "ANY Writers"
+        Admins:
+            Type: ImplicitMeta
+            Rule: "MAJORITY Admins"
+    Capabilities:
+        <<: *ChannelCapabilities
+
+Profiles:
+    AeronauticoOrdererGenesis:
+        <<: *ChannelDefaults
+        Orderer:
+            <<: *OrdererDefaults
+            Organizations:
+                - *OrdererOrg
+        Consortiums:
+            AeronauticoConsortium:
+                Organizations:
+                    - *Airline
+                    - *Maintenance
+                    - *Regulator
+
+    AeronavesChannel:
+        Consortium: AeronauticoConsortium
+        <<: *ChannelDefaults
+        Application:
+            <<: *ApplicationDefaults
+            Organizations:
+                - *Airline
+                - *Maintenance
+                - *Regulator
+
+    MaintenanceChannel:
+        Consortium: AeronauticoConsortium
+        <<: *ChannelDefaults
+        Application:
+            <<: *ApplicationDefaults
+            Organizations:
+                - *Airline
+                - *Maintenance
+
+    FlightsChannel:
+        Consortium: AeronauticoConsortium
+        <<: *ChannelDefaults
+        Application:
+            <<: *ApplicationDefaults
+            Organizations:
+                - *Airline
+                - *Regulator
+
+    ComplianceChannel:
+        Consortium: AeronauticoConsortium
+        <<: *ChannelDefaults
+        Application:
+            <<: *ApplicationDefaults
+            Organizations:
+                - *Maintenance
+                - *Regulator
+
+    EconomicChannel:
+        Consortium: AeronauticoConsortium
+        <<: *ChannelDefaults
+        Application:
+            <<: *ApplicationDefaults
+            Organizations:
+                - *Airline
+
+    CertificationChannel:
+        Consortium: AeronauticoConsortium
+        <<: *ChannelDefaults
+    Application:
+      <<: *ApplicationDefaults
+      Organizations:
+        - *Regulator
+        - *Maintenance
+      Policies:
+        Admins:
+          Type: ImplicitMeta
+          Rule: "MAJORITY Admins"  # Ensuring policy for certification-channel
+        Readers:
+          Type: ImplicitMeta
+          Rule: "ANY Readers"
+        Writers:
+          Type: ImplicitMeta
+          Rule: "ANY Writers"
+      Capabilities:
+        <<: *ApplicationCapabilities
