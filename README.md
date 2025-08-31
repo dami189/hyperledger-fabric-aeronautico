@@ -1,14 +1,59 @@
-# 🛩️ Hyperledger Fabric Aeronáutico - Sistema Blockchain Completo
+# Frontend Dashboard - Hyperledger Fabric Aeronáutico
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Node.js Version](https://img.shields.io/badge/node-%3E%3D16.0.0-brightgreen.svg)](https://nodejs.org/)
-[![Hyperledger Fabric](https://img.shields.io/badge/Hyperledger%20Fabric-2.4-blue.svg)](https://hyperledger-fabric.readthedocs.io/)
-[![Docker](https://img.shields.io/badge/Docker-Required-blue.svg)](https://www.docker.com/)
+## 🚀 Inicio Rápido
 
+### 1. Asegurar que el backend esté corriendo
+```bash
+# Desde la raíz del proyecto
+cd backend
+node app-dev.js
+```
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Node.js Version](https://img.shields.io/badge/node-%3E%3D16.0.0-brightgreen.svg)](https://nodejs.org/)
-[![Hyperledger Fabric](https://img.shields.io/badge/Hyperledger%20Fabric-2.4-blue.svg)](https://hyperledger-fabric.readthedocs.io/)
-[![Docker](https://img.shields.io/badge/Docker-Required-blue.svg)](https://www.docker.com/)
-[![GitHub stars](https://img.shields.io/github/stars/TU-USUARIO/hyperledger-fabric-aeronautico.svg?style=social&label=Star)](https://github.com/TU-USUARIO/hyperledger-fabric-aeronautico)
+### 2. Iniciar el servidor frontend
+```bash
+# Desde frontend/
+./start-server.sh
+# o
+npm start
+```
 
+### 3. Abrir en el navegador
+- URL: http://localhost:3000
+
+## 🛠️ Desarrollo
+
+### Estructura de archivos
+```
+frontend/
+├── index.html              # HTML principal
+├── css/
+│   ├── base.css            # Variables y reset
+│   ├── components.css      # Componentes  
+│   └── dashboard.css       # Estilos del dashboard
+├── js/
+│   ├── utils.js           # Utilidades
+│   ├── api.js             # Cliente API
+│   ├── components.js      # Componentes UI
+│   └── dashboard.js       # Lógica principal
+└── assets/                # Recursos estáticos
+```
+
+### APIs disponibles
+- Backend: http://localhost:8080
+- Health: http://localhost:8080/health
+- Aircraft: http://localhost:8080/api/aircraft
+
+## ⚠️ Importante
+
+Este es un frontend básico para desarrollo. Los archivos CSS y JavaScript principales necesitan ser completados con el contenido de los artefactos generados.
+
+Para completar la implementación:
+1. Copia el contenido de los artefactos CSS en los archivos correspondientes
+2. Copia el contenido de los artefactos JavaScript en los archivos correspondientes
+3. Reinicia el servidor frontend
+
+## 🔧 Troubleshooting
+
+- Si no carga: Verifica que el backend esté en puerto 8080
+- Si hay errores CORS: Reinicia el backend
+- Si no se ven estilos: Verifica que los archivos CSS estén completos

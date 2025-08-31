@@ -3,333 +3,2521 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sistema Blockchain Aeronáutico - Dashboard v2.0</title>
-    
-    <!-- External Dependencies -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
-    
-    <!-- Local Styles -->
-    <link rel="stylesheet" href="css/styles.css?v=2024">
-    
+    <title>Hyperledger Fabric Aeronáutico - Dashboard</title>
     <style>
-        .status-badge { padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: bold; text-transform: uppercase; }
-        .status-operational { background: #d1fae5; color: #065f46; }
-        .status-maintenance { background: #fef3c7; color: #92400e; }
-        .status-grounded { background: #fee2e2; color: #991b1b; }
-        .api-button { margin: 4px; padding: 8px 12px; background: #3B82F6; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 12px; transition: all 0.3s ease; }
-        .api-button:hover { background: #2563EB; }
-        .api-button.loading { background: #6B7280; cursor: not-allowed; }
-        .api-button.success { background: #10B981; }
-        .api-button.error { background: #EF4444; }
-        .system-status { display: inline-block; padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: bold; }
-        .status-online { background: #d1fae5; color: #065f46; }
-        .status-warning { background: #fef3c7; color: #92400e; }
-        .status-offline { background: #fee2e2; color: #991b1b; }
-        .loading-spinner { display: inline-block; width: 16px; height: 16px; border: 2px solid #f3f3f3; border-top: 2px solid #3498db; border-radius: 50%; animation: spin 1s linear infinite; }
-        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-        .status-unknown { background: #f3f4f6; color: #374151; }
-        .contract-section { margin: 20px 0; padding: 24px; border: 1px solid #e5e7eb; border-radius: 12px; background: #f9fafb; }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f0f23 0%, #1a1a3a 50%, #2d1b69 100%);
+            color: #ffffff;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .header {
+            background: rgba(15, 15, 35, 0.9);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 1rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(45deg, #00ff88, #00b4d8);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .system-status {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background: rgba(0, 255, 136, 0.1);
+            border: 1px solid rgba(0, 255, 136, 0.3);
+            border-radius: 20px;
+            font-size: 0.9rem;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background: #00ff88;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .main-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .kpis-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .kpi-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 1.5rem;
+            text-align: center;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .kpi-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(0, 255, 136, 0.5);
+            box-shadow: 0 10px 30px rgba(0, 255, 136, 0.1);
+        }
+
+        .kpi-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #00ff88, #00b4d8);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .kpi-card:hover::before {
+            opacity: 1;
+        }
+
+        .kpi-value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #00ff88;
+            margin-bottom: 0.5rem;
+        }
+
+        .kpi-label {
+            font-size: 0.9rem;
+            color: #a0a0a0;
+        }
+
+        .kpi-trend {
+            font-size: 0.8rem;
+            color: #00ff88;
+            margin-top: 0.5rem;
+        }
+
+        .contracts-section {
+            margin: 3rem 0;
+            background: linear-gradient(135deg, rgba(15, 15, 35, 0.95) 0%, rgba(26, 26, 58, 0.9) 100%);
+            backdrop-filter: blur(30px);
+            border: 1px solid rgba(0, 255, 136, 0.2);
+            border-radius: 24px;
+            padding: 2.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .contracts-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #00ff88, #00b4d8, #ffc107, #dc3545);
+            border-radius: 24px 24px 0 0;
+        }
+
+        .contracts-title {
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #ffffff 0%, #00ff88 50%, #00b4d8 100%);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 2rem;
+            text-align: center;
+            letter-spacing: -0.02em;
+        }
+
+        .contracts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .contract-card {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.03) 100%);
+            backdrop-filter: blur(25px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 18px;
+            padding: 1.5rem;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .contract-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--contract-color);
+            border-radius: 18px 18px 0 0;
+        }
+
+        .contract-card.aircraft-registry {
+            --contract-color: linear-gradient(90deg, #00ff88, #00d476);
+        }
+
+        .contract-card.maintenance {
+            --contract-color: linear-gradient(90deg, #00b4d8, #0099c7);
+        }
+
+        .contract-card.compliance {
+            --contract-color: linear-gradient(90deg, #ffc107, #e6ac00);
+        }
+
+        .contract-card.economic {
+            --contract-color: linear-gradient(90deg, #dc3545, #c82333);
+        }
+
+        .contract-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(255, 255, 255, 0.3);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .contract-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .contract-name {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #ffffff;
+        }
+
+        .contract-status {
+            padding: 0.3rem 0.8rem;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-active {
+            background: rgba(0, 255, 136, 0.2);
+            color: #00ff88;
+            border: 1px solid rgba(0, 255, 136, 0.3);
+        }
+
+        .status-warning {
+            background: rgba(255, 193, 7, 0.2);
+            color: #ffc107;
+            border: 1px solid rgba(255, 193, 7, 0.3);
+        }
+
+        .status-critical {
+            background: rgba(220, 53, 69, 0.2);
+            color: #dc3545;
+            border: 1px solid rgba(220, 53, 69, 0.3);
+        }
+
+        .contract-metrics {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .metric-item {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            padding: 1rem;
+            text-align: center;
+        }
+
+        .metric-value {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #00ff88;
+            display: block;
+        }
+
+        .metric-label {
+            font-size: 0.8rem;
+            color: #a0a0a0;
+            margin-top: 0.3rem;
+        }
+
+        .iot-connection {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+            padding: 0.8rem;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+        }
+
+        .iot-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #00ff88;
+            animation: pulse 2s infinite;
+        }
+
+        .iot-text {
+            font-size: 0.85rem;
+            color: #ffffff;
+        }
+
+        .alerts-container {
+            margin-top: 1rem;
+        }
+
+        .alert-item {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            padding: 0.8rem;
+            margin-bottom: 0.5rem;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            transition: all 0.3s ease;
+        }
+
+        .alert-normal {
+            background: rgba(0, 255, 136, 0.1);
+            border: 1px solid rgba(0, 255, 136, 0.2);
+            color: #00ff88;
+        }
+
+        .alert-warning {
+            background: rgba(255, 193, 7, 0.1);
+            border: 1px solid rgba(255, 193, 7, 0.2);
+            color: #ffc107;
+        }
+
+        .alert-critical {
+            background: rgba(220, 53, 69, 0.1);
+            border: 1px solid rgba(220, 53, 69, 0.2);
+            color: #dc3545;
+            animation: alertBlink 2s infinite;
+        }
+
+        @keyframes alertBlink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .alert-icon {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            font-weight: bold;
+        }
+
+        .transaction-log {
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 1rem;
+            margin-top: 1rem;
+            max-height: 120px;
+            overflow-y: auto;
+        }
+
+        .transaction-log::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .transaction-log::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 2px;
+        }
+
+        .transaction-log::-webkit-scrollbar-thumb {
+            background: rgba(0, 255, 136, 0.3);
+            border-radius: 2px;
+        }
+
+        .transaction-item {
+            font-size: 0.8rem;
+            color: #a0a0a0;
+            margin-bottom: 0.5rem;
+            font-family: 'Courier New', monospace;
+        }
+
+        .transaction-item .tx-id {
+            color: #00ff88;
+        }
+
+        .transaction-item .tx-time {
+            color: #00b4d8;
+        }
+
+        .aircraft-management-section {
+            margin: 3rem 0;
+            background: linear-gradient(135deg, rgba(15, 15, 35, 0.98) 0%, rgba(26, 26, 58, 0.95) 100%);
+            backdrop-filter: blur(30px);
+            border: 1px solid rgba(0, 255, 136, 0.2);
+            border-radius: 24px;
+            padding: 2.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .aircraft-management-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #00ff88, #00b4d8, #ffc107, #dc3545, #6f42c1);
+            border-radius: 24px 24px 0 0;
+        }
+
+        .aircraft-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .aircraft-detail-card {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.03) 100%);
+            backdrop-filter: blur(25px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 20px;
+            padding: 1.5rem;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .aircraft-detail-card:hover {
+            transform: translateY(-8px);
+            border-color: rgba(0, 255, 136, 0.4);
+            box-shadow: 0 20px 60px rgba(0, 255, 136, 0.1);
+        }
+
+        .aircraft-detail-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--aircraft-color);
+            border-radius: 20px 20px 0 0;
+        }
+
+        .aircraft-detail-card.operational {
+            --aircraft-color: linear-gradient(90deg, #00ff88, #00d476);
+        }
+
+        .aircraft-detail-card.in-flight {
+            --aircraft-color: linear-gradient(90deg, #00b4d8, #0099c7);
+        }
+
+        .aircraft-detail-card.maintenance {
+            --aircraft-color: linear-gradient(90deg, #ffc107, #e6ac00);
+        }
+
+        .aircraft-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .aircraft-registration {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #ffffff;
+        }
+
+        .aircraft-type {
+            font-size: 0.9rem;
+            color: #a0a0a0;
+            margin-top: 0.2rem;
+        }
+
+        .blockchain-hash {
+            font-family: 'Courier New', monospace;
+            font-size: 0.75rem;
+            color: #00ff88;
+            background: rgba(0, 255, 136, 0.1);
+            padding: 0.3rem 0.6rem;
+            border-radius: 8px;
+            border: 1px solid rgba(0, 255, 136, 0.2);
+        }
+
+        .iot-sensors-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.8rem;
+            margin: 1rem 0;
+        }
+
+        .sensor-reading {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+            padding: 0.8rem;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .sensor-reading:hover {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: rgba(0, 255, 136, 0.3);
+        }
+
+        .sensor-value {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #00ff88;
+        }
+
+        .sensor-label {
+            font-size: 0.75rem;
+            color: #a0a0a0;
+            margin-top: 0.2rem;
+        }
+
+        .sensor-critical {
+            color: #dc3545;
+            animation: sensorAlert 2s infinite;
+        }
+
+        .sensor-warning {
+            color: #ffc107;
+        }
+
+        @keyframes sensorAlert {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+
+        .traceability-section {
+            margin-top: 1.5rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            padding-top: 1rem;
+        }
+
+        .traceability-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #ffffff;
+            margin-bottom: 1rem;
+        }
+
+        .timeline {
+            position: relative;
+            padding-left: 1.5rem;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 0.5rem;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: linear-gradient(to bottom, #00ff88, #00b4d8);
+        }
+
+        .timeline-item {
+            position: relative;
+            margin-bottom: 1rem;
+            padding: 0.8rem;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            margin-left: 1rem;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -1.7rem;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 8px;
+            height: 8px;
+            background: #00ff88;
+            border-radius: 50%;
+            border: 2px solid rgba(15, 15, 35, 1);
+        }
+
+        .timeline-date {
+            font-size: 0.75rem;
+            color: #00b4d8;
+            font-weight: 600;
+        }
+
+        .timeline-event {
+            font-size: 0.85rem;
+            color: #ffffff;
+            margin-top: 0.2rem;
+        }
+
+        .timeline-details {
+            font-size: 0.75rem;
+            color: #a0a0a0;
+            margin-top: 0.3rem;
+        }
+
+        .legacy-integration {
+            display: flex;
+            gap: 0.8rem;
+            margin-top: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .legacy-system {
+            padding: 0.4rem 0.8rem;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .legacy-connected {
+            background: rgba(0, 255, 136, 0.2);
+            color: #00ff88;
+            border: 1px solid rgba(0, 255, 136, 0.3);
+        }
+
+        .legacy-syncing {
+            background: rgba(255, 193, 7, 0.2);
+            color: #ffc107;
+            border: 1px solid rgba(255, 193, 7, 0.3);
+        }
+
+        .legacy-error {
+            background: rgba(220, 53, 69, 0.2);
+            color: #dc3545;
+            border: 1px solid rgba(220, 53, 69, 0.3);
+        }
+
+        .expand-button {
+            background: linear-gradient(45deg, #00ff88, #00b4d8);
+            border: none;
+            border-radius: 10px;
+            padding: 0.6rem 1.2rem;
+            color: #ffffff;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 1rem;
+            width: 100%;
+        }
+
+        .expand-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 255, 136, 0.3);
+        }
+
+        .detailed-view {
+            display: none;
+            margin-top: 1rem;
+            padding: 1rem;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .detailed-view.expanded {
+            display: block;
+            animation: slideDown 0.4s ease-out;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .sensor-details-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 0.8rem;
+            margin-bottom: 1rem;
+        }
+
+        .sensor-detail-item {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 0.8rem;
+            text-align: center;
+        }
+
+        .sensor-detail-value {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #00ff88;
+        }
+
+        .sensor-detail-label {
+            font-size: 0.7rem;
+            color: #a0a0a0;
+            margin-top: 0.2rem;
+        }
+
+        .aircraft-section {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 2rem;
+            margin: 2rem 0;
+        }
+
+        .aircraft-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #ffffff;
+        }
+
+        .aircraft-controls {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .search-box, .filter-select {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            padding: 0.5rem 1rem;
+            color: #ffffff;
+            font-size: 0.9rem;
+            min-width: 150px;
+        }
+
+        .search-box::placeholder {
+            color: #a0a0a0;
+        }
+
+        .filter-select option {
+            background: #1a1a3a;
+            color: #ffffff;
+        }
+
+        .refresh-btn {
+            background: linear-gradient(45deg, #00ff88, #00b4d8);
+            border: none;
+            border-radius: 8px;
+            padding: 0.5rem 1rem;
+            color: #ffffff;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .refresh-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 255, 136, 0.3);
+        }
+
+        .fleet-metrics {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .fleet-metric {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 1rem;
+            text-align: center;
+        }
+
+        .aircraft-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+
+        .aircraft-table th,
+        .aircraft-table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .aircraft-table th {
+            background: rgba(255, 255, 255, 0.05);
+            font-weight: 600;
+            color: #00ff88;
+            position: sticky;
+            top: 0;
+        }
+
+        .aircraft-table tr:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .status-badge {
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-operational {
+            background: rgba(0, 255, 136, 0.2);
+            color: #00ff88;
+            border: 1px solid rgba(0, 255, 136, 0.3);
+        }
+
+        .status-in-flight {
+            background: rgba(0, 180, 216, 0.2);
+            color: #00b4d8;
+            border: 1px solid rgba(0, 180, 216, 0.3);
+        }
+
+        .status-maintenance {
+            background: rgba(255, 193, 7, 0.2);
+            color: #ffc107;
+            border: 1px solid rgba(255, 193, 7, 0.3);
+        }
+
+        .status-grounded {
+            background: rgba(220, 53, 69, 0.2);
+            color: #dc3545;
+            border: 1px solid rgba(220, 53, 69, 0.3);
+        }
+
+        .roi-value {
+            font-weight: 600;
+            color: #00ff88;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .action-btn {
+            padding: 0.3rem 0.8rem;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.05);
+            color: #ffffff;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .action-btn:hover {
+            background: rgba(0, 255, 136, 0.1);
+            border-color: rgba(0, 255, 136, 0.3);
+        }
+
+        @media (max-width: 768px) {
+            .main-container {
+                padding: 1rem;
+            }
+            
+            .aircraft-table {
+                font-size: 0.9rem;
+            }
+            
+            .aircraft-table th,
+            .aircraft-table td {
+                padding: 0.5rem;
+            }
+
+            .aircraft-controls {
+                flex-direction: column;
+                width: 100%;
+            }
+
+            .search-box, .filter-select {
+                width: 100%;
+            }
+        }
+
+        .loading {
+            text-align: center;
+            color: #a0a0a0;
+            padding: 2rem;
+        }
+
+        .loading::after {
+            content: '';
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(0, 255, 136, 0.3);
+            border-top: 2px solid #00ff88;
+            border-radius: 50%;
+            margin: 0 auto;
+            animation: spin 1s linear infinite;
+            display: block;
+            margin-top: 1rem;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
     </style>
 </head>
 <body>
-    <header class="dashboard-header">
-        <div class="dashboard-title">
-            <i class="fas fa-plane"></i>
-            Sistema Blockchain Aeronáutico v2.0
-        </div>
-        <div class="dashboard-controls">
-            <div class="system-status status-online" id="system-status">DEMO MODE</div>
-            <button class="control-button" id="refresh-dashboard">
-                <i class="fas fa-sync-alt"></i> Actualizar
-            </button>
-            <button class="control-button" id="settings-btn">
-                <i class="fas fa-cog"></i> Config
-            </button>
-            <button class="control-button" id="run-demo">
-                <i class="fas fa-play"></i> Demo
-            </button>
-            <div id="current-time" style="font-family: monospace; font-size: 0.9em;"></div>
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <div class="logo-icon">✈</div>
+                <div>
+                    <h1>Hyperledger Fabric Aeronáutico</h1>
+                    <p style="font-size: 0.9rem; color: #a0a0a0;">Sistema Blockchain Empresarial</p>
+                </div>
+            </div>
+            <div class="system-status">
+                <div class="status-indicator">
+                    <div class="status-dot"></div>
+                    <span>Red Activa</span>
+                </div>
+                <div class="status-indicator">
+                    <div class="status-dot"></div>
+                    <span>Contratos OK</span>
+                </div>
+                <div class="status-indicator">
+                    <div class="status-dot"></div>
+                    <span>IoT Conectado</span>
+                </div>
+            </div>
         </div>
     </header>
 
-    <main class="dashboard-content">
-        <section>
-            <h2 class="section-title">📊 Indicadores Clave de Rendimiento (KPIs)</h2>
-            <div class="metrics-grid">
-                <div class="metric-card">
-                    <div class="metric-value" id="total-aircraft">847</div>
-                    <div class="metric-label">Aeronaves Totales</div>
-                </div>
-                <div class="metric-card">
-                    <div class="metric-value" id="operational-aircraft">782</div>
-                    <div class="metric-label">Operativas</div>
-                </div>
-                <div class="metric-card">
-                    <div class="metric-value" id="annual-savings">$2.5M</div>
-                    <div class="metric-label">Ahorros Anuales</div>
-                </div>
-                <div class="metric-card">
-                    <div class="metric-value" id="current-roi">315%</div>
-                    <div class="metric-label">ROI Actual</div>
-                </div>
-                <div class="metric-card">
-                    <div class="metric-value" id="active-flights">23</div>
-                    <div class="metric-label">Vuelos Activos</div>
-                </div>
-                <div class="metric-card">
-                    <div class="metric-value" id="blockchain-blocks">145</div>
-                    <div class="metric-label">Bloques Blockchain</div>
-                </div>
+    <div class="main-container">
+        <div class="kpis-grid">
+            <div class="kpi-card">
+                <div class="kpi-value" id="total-aircraft">5</div>
+                <div class="kpi-label">Aeronaves Registradas</div>
+                <div class="kpi-trend">+0 este mes</div>
             </div>
-        </section>
+            <div class="kpi-card">
+                <div class="kpi-value" id="active-flights">2</div>
+                <div class="kpi-label">Vuelos Activos</div>
+                <div class="kpi-trend">↗ +12% vs mes pasado</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-value" id="total-roi">298%</div>
+                <div class="kpi-label">ROI Promedio</div>
+                <div class="kpi-trend">↗ +18% anual</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-value" id="annual-savings">$4.2M</div>
+                <div class="kpi-label">Ahorros Anuales</div>
+                <div class="kpi-trend">↗ +25% objetivo</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-value" id="maintenance-due">1</div>
+                <div class="kpi-label">Mantenimientos Pendientes</div>
+                <div class="kpi-trend">Próximo en 5 días</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-value" id="blockchain-height">1,847</div>
+                <div class="kpi-label">Bloques Blockchain</div>
+                <div class="kpi-trend">↗ +12 último día</div>
+            </div>
+        </div>
 
-        <section>
-            <h2 class="section-title">📈 Análisis Visual</h2>
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
-                <div class="chart-container">
-                    <canvas id="roi-chart"></canvas>
+        <div class="contracts-section">
+            <h2 class="contracts-title">Contratos Inteligentes - Estado Tiempo Real</h2>
+            <div class="contracts-grid">
+                
+                <div class="contract-card aircraft-registry">
+                    <div class="contract-header">
+                        <h3 class="contract-name">Aircraft Registry</h3>
+                        <span class="contract-status status-active" id="registry-status">ACTIVO</span>
+                    </div>
+                    
+                    <div class="contract-metrics">
+                        <div class="metric-item">
+                            <span class="metric-value" id="registry-transactions">847</span>
+                            <span class="metric-label">Transacciones Totales</span>
+                        </div>
+                        <div class="metric-item">
+                            <span class="metric-value" id="registry-tps">4.2</span>
+                            <span class="metric-label">TPS Promedio</span>
+                        </div>
+                    </div>
+                    
+                    <div class="iot-connection">
+                        <div class="iot-indicator" id="registry-iot-indicator"></div>
+                        <span class="iot-text">Conectado a 5 aeronaves | <span id="registry-iot-data">90 sensores activos</span></span>
+                    </div>
+                    
+                    <div class="alerts-container">
+                        <div class="alert-item alert-normal" id="registry-alert-1">
+                            <div class="alert-icon" style="background: #00ff88;">✓</div>
+                            <span>Registro LV-ABC actualizado exitosamente</span>
+                        </div>
+                        <div class="alert-item alert-warning" id="registry-alert-2" style="display: none;">
+                            <div class="alert-icon" style="background: #ffc107;">!</div>
+                            <span>Certificación próxima a vencer: LV-DEF</span>
+                        </div>
+                    </div>
+                    
+                    <div class="transaction-log" id="registry-log">
+                        <div class="transaction-item">
+                            <span class="tx-time">15:28:45</span> - updateAircraft(<span class="tx-id">LV-ABC</span>) | Gas: 21,000
+                        </div>
+                        <div class="transaction-item">
+                            <span class="tx-time">15:27:32</span> - registerFlight(<span class="tx-id">LV-GHI</span>) | Gas: 18,500
+                        </div>
+                        <div class="transaction-item">
+                            <span class="tx-time">15:26:18</span> - validateCertification(<span class="tx-id">LV-XYZ</span>) | Gas: 15,200
+                        </div>
+                    </div>
                 </div>
-                <div class="chart-container">
-                    <canvas id="flight-tracking-chart"></canvas>
-                </div>
-            </div>
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
-                <div class="chart-container">
-                    <canvas id="maintenance-chart"></canvas>
-                </div>
-                <div class="chart-container">
-                    <canvas id="compliance-chart"></canvas>
-                </div>
-            </div>
-            <div class="chart-container">
-                <canvas id="iot-sensors-chart"></canvas>
-            </div>
-            <div class="chart-container">
-                <canvas id="economic-chart"></canvas>
-            </div>
-        </section>
 
-        <section>
-            <h2 class="section-title">🔗 Métricas IoT en Tiempo Real</h2>
-            <div class="metrics-grid">
-                <div class="metric-card">
-                    <div class="metric-value" id="engine-temp">847°C</div>
-                    <div class="metric-label">Temp. Motor Promedio</div>
+                <div class="contract-card maintenance">
+                    <div class="contract-header">
+                        <h3 class="contract-name">Maintenance Contract</h3>
+                        <span class="contract-status status-active" id="maintenance-status">ACTIVO</span>
+                    </div>
+                    
+                    <div class="contract-metrics">
+                        <div class="metric-item">
+                            <span class="metric-value" id="maintenance-predictions">23</span>
+                            <span class="metric-label">Predicciones IA</span>
+                        </div>
+                        <div class="metric-item">
+                            <span class="metric-value" id="maintenance-savings">$2.1M</span>
+                            <span class="metric-label">Ahorros YTD</span>
+                        </div>
+                    </div>
+                    
+                    <div class="iot-connection">
+                        <div class="iot-indicator" id="maintenance-iot-indicator"></div>
+                        <span class="iot-text">Analizando motores | <span id="maintenance-iot-data">Temp: 847°C, Vibr: 0.3mm/s</span></span>
+                    </div>
+                    
+                    <div class="alerts-container">
+                        <div class="alert-item alert-normal" id="maintenance-alert-1">
+                            <div class="alert-icon" style="background: #00ff88;">✓</div>
+                            <span>Mantenimiento preventivo programado LV-ABC</span>
+                        </div>
+                        <div class="alert-item alert-warning" id="maintenance-alert-2" style="display: none;">
+                            <div class="alert-icon" style="background: #ffc107;">!</div>
+                            <span>Vibración alta detectada en LV-DEF motor #2</span>
+                        </div>
+                        <div class="alert-item alert-critical" id="maintenance-alert-3" style="display: none;">
+                            <div class="alert-icon" style="background: #dc3545;">!</div>
+                            <span>CRÍTICO: Temperatura motor fuera de rango LV-GHI</span>
+                        </div>
+                    </div>
+                    
+                    <div class="transaction-log" id="maintenance-log">
+                        <div class="transaction-item">
+                            <span class="tx-time">15:29:12</span> - scheduleMaintenance(<span class="tx-id">LV-ABC</span>) | Predictivo
+                        </div>
+                        <div class="transaction-item">
+                            <span class="tx-time">15:28:05</span> - recordSensorData(<span class="tx-id">ENGINE_2</span>) | Temp: 847°C
+                        </div>
+                        <div class="transaction-item">
+                            <span class="tx-time">15:27:43</span> - calculateSavings(<span class="tx-id">FLEET</span>) | $2,100,000
+                        </div>
+                    </div>
                 </div>
-                <div class="metric-card">
-                    <div class="metric-value" id="fuel-consumption">2,540 lbs/hr</div>
-                    <div class="metric-label">Consumo Combustible</div>
+
+                <div class="contract-card compliance">
+                    <div class="contract-header">
+                        <h3 class="contract-name">Compliance Contract</h3>
+                        <span class="contract-status status-warning" id="compliance-status">ADVERTENCIA</span>
+                    </div>
+                    
+                    <div class="contract-metrics">
+                        <div class="metric-item">
+                            <span class="metric-value" id="compliance-checks">1,245</span>
+                            <span class="metric-label">Verificaciones Auto</span>
+                        </div>
+                        <div class="metric-item">
+                            <span class="metric-value" id="compliance-score">98.5%</span>
+                            <span class="metric-label">Score Cumplimiento</span>
+                        </div>
+                    </div>
+                    
+                    <div class="iot-connection">
+                        <div class="iot-indicator" id="compliance-iot-indicator"></div>
+                        <span class="iot-text">Monitor ANAC/FAA | <span id="compliance-iot-data">Cert. vigentes: 47/50</span></span>
+                    </div>
+                    
+                    <div class="alerts-container">
+                        <div class="alert-item alert-warning" id="compliance-alert-1">
+                            <div class="alert-icon" style="background: #ffc107;">!</div>
+                            <span>3 certificaciones vencen en 30 días</span>
+                        </div>
+                        <div class="alert-item alert-normal" id="compliance-alert-2">
+                            <div class="alert-icon" style="background: #00ff88;">✓</div>
+                            <span>Reporte ANAC enviado automáticamente</span>
+                        </div>
+                        <div class="alert-item alert-critical" id="compliance-alert-3" style="display: none;">
+                            <div class="alert-icon" style="background: #dc3545;">!</div>
+                            <span>VIOLACIÓN: Vuelo sin certificación válida</span>
+                        </div>
+                    </div>
+                    
+                    <div class="transaction-log" id="compliance-log">
+                        <div class="transaction-item">
+                            <span class="tx-time">15:30:00</span> - checkCompliance(<span class="tx-id">FLEET</span>) | ANAC/FAA
+                        </div>
+                        <div class="transaction-item">
+                            <span class="tx-time">15:29:15</span> - renewCertificate(<span class="tx-id">LV-XYZ</span>) | Aprobado
+                        </div>
+                        <div class="transaction-item">
+                            <span class="tx-time">15:28:30</span> - generateReport(<span class="tx-id">MONTHLY</span>) | Enviado
+                        </div>
+                    </div>
                 </div>
-                <div class="metric-card">
-                    <div class="metric-value" id="avg-altitude">35,000 ft</div>
-                    <div class="metric-label">Altitud Promedio</div>
+
+                <div class="contract-card economic">
+                    <div class="contract-header">
+                        <h3 class="contract-name">Economic Contract</h3>
+                        <span class="contract-status status-active" id="economic-status">ACTIVO</span>
+                    </div>
+                    
+                    <div class="contract-metrics">
+                        <div class="metric-item">
+                            <span class="metric-value" id="economic-roi">315%</span>
+                            <span class="metric-label">ROI Promedio</span>
+                        </div>
+                        <div class="metric-item">
+                            <span class="metric-value" id="economic-payback">15.2</span>
+                            <span class="metric-label">Payback (meses)</span>
+                        </div>
+                    </div>
+                    
+                    <div class="iot-connection">
+                        <div class="iot-indicator" id="economic-iot-indicator"></div>
+                        <span class="iot-text">Cálculos en tiempo real | <span id="economic-iot-data">Ahorro: $4.2M anual</span></span>
+                    </div>
+                    
+                    <div class="alerts-container">
+                        <div class="alert-item alert-normal" id="economic-alert-1">
+                            <div class="alert-icon" style="background: #00ff88;">✓</div>
+                            <span>ROI objetivo superado: 315% vs 280%</span>
+                        </div>
+                        <div class="alert-item alert-normal" id="economic-alert-2">
+                            <div class="alert-icon" style="background: #00ff88;">✓</div>
+                            <span>Proyección anual: $4.2M en ahorros</span>
+                        </div>
+                        <div class="alert-item alert-warning" id="economic-alert-3" style="display: none;">
+                            <div class="alert-icon" style="background: #ffc107;">!</div>
+                            <span>Aeronave LV-DEF bajo ROI objetivo</span>
+                        </div>
+                    </div>
+                    
+                    <div class="transaction-log" id="economic-log">
+                        <div class="transaction-item">
+                            <span class="tx-time">15:29:45</span> - calculateROI(<span class="tx-id">FLEET</span>) | 315% promedio
+                        </div>
+                        <div class="transaction-item">
+                            <span class="tx-time">15:28:50</span> - recordSavings(<span class="tx-id">LV-ABC</span>) | $75,000
+                        </div>
+                        <div class="transaction-item">
+                            <span class="tx-time">15:27:25</span> - updateProjections(<span class="tx-id">Q1_2025</span>) | $1.05M
+                        </div>
+                    </div>
                 </div>
-                <div class="metric-card">
-                    <div class="metric-value" id="avg-speed">485 kts</div>
-                    <div class="metric-label">Velocidad Promedio</div>
-                </div>
-                <div class="metric-card">
-                    <div class="metric-value" id="iot-sensors-active">843</div>
-                    <div class="metric-label">Sensores Activos</div>
-                </div>
-                <div class="metric-card">
-                    <div class="metric-value" id="iot-data-points">125.4K</div>
-                    <div class="metric-label">Puntos de Datos</div>
-                </div>
-                <div class="metric-card">
-                    <div class="metric-value" id="iot-alerts">3</div>
-                    <div class="metric-label">Alertas Activas</div>
-                </div>
+
             </div>
-        </section>
+        </div>
 
-        <section>
-            <h2 class="section-title">✈️ Gestión de Flota</h2>
-            <table class="fleet-table">
-                <thead>
-                    <tr>
-                        <th>Registro</th>
-                        <th>Tipo</th>
-                        <th>Estado</th>
-                        <th>Horas de Vuelo</th>
-                        <th>Ahorros YTD</th>
-                        <th>ROI Actual</th>
-                    </tr>
-                </thead>
-                <tbody id="fleetTableBody">
-                    <tr>
-                        <td>LV-ABC</td>
-                        <td>B777F</td>
-                        <td><span class="status-badge status-operational">OPERATIONAL</span></td>
-                        <td>3,847 hrs</td>
-                        <td>$605K</td>
-                        <td>273.2%</td>
-                    </tr>
-                    <tr>
-                        <td>LV-XYZ</td>
-                        <td>A320</td>
-                        <td><span class="status-badge status-maintenance">MAINTENANCE</span></td>
-                        <td>2,156 hrs</td>
-                        <td>$342K</td>
-                        <td>189.5%</td>
-                    </tr>
-                    <tr>
-                        <td>LV-DEF</td>
-                        <td>B737</td>
-                        <td><span class="status-badge status-operational">OPERATIONAL</span></td>
-                        <td>4,521 hrs</td>
-                        <td>$789K</td>
-                        <td>345.8%</td>
-                    </tr>
-                </tbody>
-            </table>
-        </section>
-
-        <section>
-            <h2 class="section-title">🔗 Contratos Inteligentes - Demo Interactivo</h2>
+        <div class="aircraft-management-section">
+            <h2 class="contracts-title">Gestión Integral de Aeronaves - Trazabilidad Blockchain</h2>
             
-            <div class="contract-section">
-                <h4><i class="fas fa-plane"></i> Aircraft Registry Contract v1.2</h4>
-                <p>Gestión completa del registro de aeronaves con trazabilidad blockchain.</p>
-                <button class="api-button" data-contract="aircraft-registry" data-function="registerAircraft">
-                    Registrar Aeronave
-                </button>
-                <button class="api-button" data-contract="aircraft-registry" data-function="getAircraft">
-                    Consultar Aeronave
-                </button>
-                <button class="api-button" data-contract="aircraft-registry" data-function="getRegisteredAircraft">
-                    Listar Aeronaves
-                </button>
-                <button class="api-button" data-contract="aircraft-registry" data-function="validateCompliance">
-                    Validar Cumplimiento
-                </button>
+            <div class="aircraft-grid">
+                
+                <div class="aircraft-detail-card in-flight" data-aircraft="LV-ABC">
+                    <div class="aircraft-header">
+                        <div>
+                            <div class="aircraft-registration">LV-ABC</div>
+                            <div class="aircraft-type">Boeing 777F | S/N: B777F-003-2024</div>
+                        </div>
+                        <div class="blockchain-hash">0x7f9a2c...bd83e1</div>
+                    </div>
+
+                    <div class="iot-sensors-grid">
+                        <div class="sensor-reading">
+                            <div class="sensor-value" id="abc-engine-temp">847</div>
+                            <div class="sensor-label">Motor °C</div>
+                        </div>
+                        <div class="sensor-reading">
+                            <div class="sensor-value" id="abc-altitude">37,000</div>
+                            <div class="sensor-label">Altitud ft</div>
+                        </div>
+                        <div class="sensor-reading">
+                            <div class="sensor-value" id="abc-speed">485</div>
+                            <div class="sensor-label">Velocidad kts</div>
+                        </div>
+                        <div class="sensor-reading">
+                            <div class="sensor-value" id="abc-fuel">24,500</div>
+                            <div class="sensor-label">Combustible lbs</div>
+                        </div>
+                        <div class="sensor-reading">
+                            <div class="sensor-value sensor-warning" id="abc-vibration">0.8</div>
+                            <div class="sensor-label">Vibración mm/s</div>
+                        </div>
+                        <div class="sensor-reading">
+                            <div class="sensor-value" id="abc-pressure">42.5</div>
+                            <div class="sensor-label">Presión PSI</div>
+                        </div>
+                    </div>
+
+                    <div class="traceability-section">
+                        <div class="traceability-title">Historial Inmutable Reciente</div>
+                        <div class="timeline">
+                            <div class="timeline-item">
+                                <div class="timeline-date">07 Ene 2025 - 15:30</div>
+                                <div class="timeline-event">Vuelo EZE-MIA iniciado</div>
+                                <div class="timeline-details">Smart Contract: FlightContract | TX: 0x5a4f...c2d9</div>
+                            </div>
+                            <div class="timeline-item">
+                                <div class="timeline-date">07 Ene 2025 - 14:45</div>
+                                <div class="timeline-event">Pre-vuelo completado</div>
+                                <div class="timeline-details">98 sensores verificados | Combustible: 45,200 lbs</div>
+                            </div>
+                            <div class="timeline-item">
+                                <div class="timeline-date">05 Ene 2025 - 09:15</div>
+                                <div class="timeline-event">Mantenimiento C-Check</div>
+                                <div class="timeline-details">Costo: $840K | Ahorro vs tradicional: $360K</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="legacy-integration">
+                        <span class="legacy-system legacy-connected">SAP ERP</span>
+                        <span class="legacy-system legacy-connected">AMOS</span>
+                        <span class="legacy-system legacy-syncing">ANAC</span>
+                        <span class="legacy-system legacy-connected">ACARS</span>
+                    </div>
+
+                    <button class="expand-button" onclick="toggleDetailedView('LV-ABC')">Ver 94+ Sensores IoT</button>
+                    
+                    <div class="detailed-view" id="detailed-LV-ABC">
+                        <div class="sensor-details-grid">
+                            <div class="sensor-detail-item">
+                                <div class="sensor-detail-value">847</div>
+                                <div class="sensor-detail-label">Motor 1 Temp</div>
+                            </div>
+                            <div class="sensor-detail-item">
+                                <div class="sensor-detail-value">852</div>
+                                <div class="sensor-detail-label">Motor 2 Temp</div>
+                            </div>
+                            <div class="sensor-detail-item">
+                                <div class="sensor-detail-value">42.5</div>
+                                <div class="sensor-detail-label">Presión Cabina</div>
+                            </div>
+                            <div class="sensor-detail-item">
+                                <div class="sensor-detail-value">3,420</div>
+                                <div class="sensor-detail-label">RPM Motor 1</div>
+                            </div>
+                            <div class="sensor-detail-item">
+                                <div class="sensor-detail-value">3,435</div>
+                                <div class="sensor-detail-label">RPM Motor 2</div>
+                            </div>
+                            <div class="sensor-detail-item">
+                                <div class="sensor-detail-value">98.5%</div>
+                                <div class="sensor-detail-label">Eficiencia Motor</div>
+                            </div>
+                            <div class="sensor-detail-item">
+                                <div class="sensor-detail-value">-65</div>
+                                <div class="sensor-detail-label">Temp Externa °C</div>
+                            </div>
+                            <div class="sensor-detail-item">
+                                <div class="sensor-detail-value">87%</div>
+                                <div class="sensor-detail-label">Humedad Cabina</div>
+                            </div>
+                            <div class="sensor-detail-item">
+                                <div class="sensor-detail-value">185</div>
+                                <div class="sensor-detail-label">Cargo Temp °C</div>
+                            </div>
+                        </div>
+                        <p style="font-size: 0.8rem; color: #a0a0a0; text-align: center;">
+                            Mostrando 9 de 94 sensores activos | Actualización cada 2 segundos
+                        </p>
+                    </div>
+                </div>
+
+                <div class="aircraft-detail-card operational" data-aircraft="LV-XYZ">
+                    <div class="aircraft-header">
+                        <div>
+                            <div class="aircraft-registration">LV-XYZ</div>
+                            <div class="aircraft-type">Airbus A330F | S/N: A330F-789-2023</div>
+                        </div>
+                        <div class="blockchain-hash">0x3b8e5f...a9c741</div>
+                    </div>
+
+                    <div class="iot-sensors-grid">
+                        <div class="sensor-reading">
+                            <div class="sensor-value" id="xyz-engine-temp">22</div>
+                            <div class="sensor-label">Motor °C</div>
+                        </div>
+                        <div class="sensor-reading">
+                            <div class="sensor-value" id="xyz-altitude">0</div>
+                            <div class="sensor-label">Altitud ft</div>
+                        </div>
+                        <div class="sensor-reading">
+                            <div class="sensor-value" id="xyz-speed">0</div>
+                            <div class="sensor-label">Velocidad kts</div>
+                        </div>
+                        <div class="sensor-reading">
+                            <div class="sensor-value" id="xyz-fuel">52,000</div>
+                            <div class="sensor-label">Combustible lbs</div>
+                        </div>
+                        <div class="sensor-reading">
+                            <div class="sensor-value" id="xyz-vibration">0.1</div>
+                            <div class="sensor-label">Vibración mm/s</div>
+                        </div>
+                        <div class="sensor-reading">
+                            <div class="sensor-value" id="xyz-pressure">14.7</div>
+                            <div class="sensor-label">Presión PSI</div>
+                        </div>
+                    </div>
+
+                    <div class="traceability-section">
+                        <div class="traceability-title">Historial Inmutable Reciente</div>
+                        <div class="timeline">
+                            <div class="timeline-item">
+                                <div class="timeline-date">07 Ene 2025 - 14:45</div>
+                                <div class="timeline-event">En base - Listo para vuelo</div>
+                                <div class="timeline-details">Smart Contract: AircraftRegistry | Status: OPERATIONAL</div>
+                            </div>
+                            <div class="timeline-item">
+                                <div class="timeline-date">06 Ene 2025 - 20:30</div>
+                                <div class="timeline-event">Vuelo GIG-EZE completado</div>
+                                <div class="timeline-details">Duración: 2h 45m | Combustible usado: 18,500 lbs</div>
+                            </div>
+                            <div class="timeline-item">
+                                <div class="timeline-date">03 Ene 2025 - 11:20</div>
+                                <div class="timeline-event">Inspección A-Check</div>
+                                <div class="timeline-details">Costo: $95K | Sin anomalías detectadas</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="legacy-integration">
+                        <span class="legacy-system legacy-connected">SAP ERP</span>
+                        <span class="legacy-system legacy-connected">AMOS</span>
+                        <span class="legacy-system legacy-connected">ANAC</span>
+                        <span class="legacy-system legacy-error">ACARS</span>
+                    </div>
+
+                    <button class="expand-button" onclick="toggleDetailedView('LV-XYZ')">Ver 92+ Sensores IoT</button>
+                    
+                    <div class="detailed-view" id="detailed-LV-XYZ">
+                        <div class="sensor-details-grid">
+                            <div class="sensor-detail-item">
+                                <div class="sensor-detail-value">22</div>
+                                <div class="sensor-detail-label">Temp Ambiente</div>
+                            </div>
+                            <div class="sensor-detail-item">
+                                <div class="sensor-detail-value">0</div>
+                                <div class="sensor-detail-label">RPM Motor 1</div>
+                            </div>
+                            <div class="sensor-detail-item">
+                                <div class="sensor-detail-value">0</div>
+                                <div class="sensor-detail-label">RPM Motor 2</div>
+                            </div>
+                            <div class="sensor-detail-item">
+                                <div class="sensor-detail-value">100%</div>
+                                <div class="sensor-detail-label">Batería Estado</div>
+                            </div>
+                            <div class="sensor-detail-item">
+                                <div class="sensor-detail-value">28V</div>
+                                <div class="sensor-detail-label">Sistema Eléctrico</div>
+                            </div>
+                            <div class="sensor-detail-item">
+                                <div class="sensor-detail-value">14.7</div>
+                                <div class="sensor-detail-label">Presión Cabina</div>
+                            </div>
+                            <div class="sensor-detail-item">
+                                <div class="sensor-detail-value">45%</div>
+                                <div class="sensor-detail-label">Humedad</div>
+                            </div>
+                            <div class="sensor-detail-item">
+                                <div class="sensor-detail-value">18°C</div>
+                                <div class="sensor-detail-label">Temp Cargo</div>
+                            </div>
+                            <div class="sensor-detail-item">
+                                <div class="sensor-detail-value">OK</div>
+                                <div class="sensor-detail-label">Sistema Hidráulico</div>
+                            </div>
+                        </div>
+                        <p style="font-size: 0.8rem; color: #a0a0a0; text-align: center;">
+                            Mostrando 9 de 92 sensores activos | En tierra - Sistemas auxiliares
+                        </p>
+                    </div>
+                </div>
+
+                <div class="aircraft-detail-card in-flight" data-aircraft="LV-DEF">
+                    <div class="aircraft-header">
+                        <div>
+                            <div class="aircraft-registration">LV-DEF</div>
+                            <div class="aircraft-type">Boeing 767F | S/N: B767F-456-2022</div>
+                        </div>
+                        <div class="blockchain-hash">0x9d2a8b...f7e3c2</div>
+                    </div>
+
+                    <div class="iot-sensors-grid">
+                        <div class="sensor-reading">
+                            <div class="sensor-value" id="def-engine-temp">825</div>
+                            <div class="sensor-label">Motor °C</div>
+                        </div>
+                        <div class="sensor-reading">
+                            <div class="sensor-value" id="def-altitude">35,000</div>
+                            <div class="sensor-label">Altitud ft</div>
+                        </div>
+                        <div class="sensor-reading">
+                            <div class="sensor-value" id="def-speed">465</div>
+                            <div class="sensor-label">Velocidad kts</div>
+                        </div>
+                        <div class="sensor-reading">
+                            <div class="sensor-value" id="def-fuel">18,200</div>
+                            <div class="sensor-label">Combustible lbs</div>
+                        </div>
+                        <div class="sensor-reading">
+                            <div class="sensor-value sensor-critical" id="def-vibration">1.2</div>
+                            <div class="sensor-label">Vibración mm/s</div>
+                        </div>
+                        <div class="sensor-reading">
+                            <div class="sensor-value" id="def-pressure">38.5</div>
+                            <div class="sensor-label">Presión PSI</div>
+                        </div>
+                    </div>
+
+                    <div class="traceability-section">
+                        <div class="traceability-title">Historial Inmutable Reciente</div>
+                        <div class="timeline">
+                            <div class="timeline-item">
+                                <div class="timeline-date">07 Ene 2025 - 15:22</div>
+                                <div class="timeline-event">Vuelo GRU-SCL en curso</div>
+                                <div class="timeline-details">ALERTA: Vibración motor 2 elevada | Auto-reporte MRO</div>
+                            </div>
+                            <div class="timeline-item">
+                                <div class="timeline-date">07 Ene 2025 - 13:15</div>
+                                <div class="timeline-event">Despegue São Paulo</div>
+                                <div class="timeline-details">Todos los sistemas nominales | Carga: 89% capacidad</div>
+                            </div>
+                            <div class="timeline-item">
+                                <div class="timeline-date">02 Ene 2025 - 16:40</div>
+                                <div class="timeline-event">Mantenimiento B-Check</div>
+                                <div class="timeline-details">Costo: $485K | Componentes reemplazados: 12</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="legacy-integration">
+                        <span class="legacy-system legacy-connected">SAP ERP</span>
+                        <span class="legacy-system legacy-syncing">AMOS</span>
+                        <span class="legacy-system legacy-connected">ANAC</span>
+                        <span class="legacy-system legacy-connected">ACARS</span>
+                    </div>
+
+                    <button class="expand-button" onclick="toggleDetailedView('LV-DEF')">Ver 88+ Sensores IoT</button>
+                    
+                    <div class="detailed-view" id="detailed-LV-DEF">
+                        <div class="sensor-details-grid">
+                            <div class="sensor-detail-item">
+                                <div class="sensor-detail-value">825</div>
+                                <div class="sensor-detail-label">Motor 1 Temp</div>
+                            </div>
+                            <div class="sensor-detail-item">
+                                <div class="sensor-detail-value sensor-warning">841</div>
+                                <div class="sensor-detail-label">Motor 2 Temp</div>
+                            </div>
+                            <div class="sensor-detail-item">
+                                <div class="sensor-detail-value">38.5</div>
+                                <div class="sensor-detail-label">Presión Cabina</div>
+                            </div>
+                            <div class="sensor-detail-item">
+                                <div class="sensor-detail-value">2,850</div>
+                                <div class="sensor-detail-label">RPM Motor 1</div>
+                            </div>
+                            <div class="sensor-detail-item">
+                                <div class="sensor-detail-value sensor-critical">2,920</div>
+                                <div class="sensor-detail-label">RPM Motor 2</div>
+                            </div>
+                            <div class="sensor-detail-item">
+                                <div class="sensor-detail-value">96.2%</div>
+                                <div class="sensor-detail-label">Eficiencia Motor</div>
+                            </div>
+                            <div class="sensor-detail-item">
+                                <div class="sensor-detail-value">-58</div>
+                                <div class="sensor-detail-label">Temp Externa °C</div>
+                            </div>
+                            <div class="sensor-detail-item">
+                                <div class="sensor-detail-value">75%</div>
+                                <div class="sensor-detail-label">Humedad Cabina</div>
+                            </div>
+                            <div class="sensor-detail-item">
+                                <div class="sensor-detail-value">-5°C</div>
+                                <div class="sensor-detail-label">Cargo Temp</div>
+                            </div>
+                        </div>
+                        <p style="font-size: 0.8rem; color: #dc3545; text-align: center;">
+                            ⚠️ ALERTA: Motor 2 con vibración alta | MRO notificado automáticamente
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="aircraft-section">
+            <div class="aircraft-header">
+                <h2 class="aircraft-title">Gestión de Flota</h2>
+                <div class="aircraft-controls">
+                    <input type="text" class="search-box" placeholder="Buscar aeronave..." id="searchInput">
+                    <select class="filter-select" id="statusFilter">
+                        <option value="">Todos los Estados</option>
+                        <option value="OPERATIONAL">Operacional</option>
+                        <option value="IN_FLIGHT">En Vuelo</option>
+                        <option value="MAINTENANCE">Mantenimiento</option>
+                        <option value="GROUNDED">En Tierra</option>
+                    </select>
+                    <select class="filter-select" id="typeFilter">
+                        <option value="">Todos los Tipos</option>
+                        <option value="B777F">Boeing 777F</option>
+                        <option value="A330F">Airbus A330F</option>
+                        <option value="B767F">Boeing 767F</option>
+                    </select>
+                    <button class="refresh-btn" onclick="refreshAircraftData()">🔄 Actualizar</button>
+                </div>
             </div>
 
-            <div class="contract-section">
-                <h4><i class="fas fa-wrench"></i> Maintenance Contract v2.1</h4>
-                <p>Mantenimiento predictivo con IA y cálculo de ahorros automático.</p>
-                <button class="api-button" data-contract="maintenance" data-function="scheduleMaintenance">
-                    Programar Mantenimiento
-                </button>
-                <button class="api-button" data-contract="maintenance" data-function="calculateMaintenanceCost">
-                    Calcular Costo
-                </button>
-                <button class="api-button" data-contract="maintenance" data-function="recordMaintenance">
-                    Registrar Completado
-                </button>
-                <button class="api-button" data-contract="maintenance" data-function="getPredictiveAnalysis">
-                    Análisis Predictivo
-                </button>
+            <div class="fleet-metrics">
+                <div class="fleet-metric">
+                    <div class="metric-value" id="operational-count">3</div>
+                    <div class="metric-label">Operacionales</div>
+                </div>
+                <div class="fleet-metric">
+                    <div class="metric-value" id="inflight-count">2</div>
+                    <div class="metric-label">En Vuelo</div>
+                </div>
+                <div class="fleet-metric">
+                    <div class="metric-value" id="maintenance-count">0</div>
+                    <div class="metric-label">Mantenimiento</div>
+                </div>
+                <div class="fleet-metric">
+                    <div class="metric-value" id="grounded-count">0</div>
+                    <div class="metric-label">En Tierra</div>
+                </div>
             </div>
 
-            <div class="contract-section">
-                <h4><i class="fas fa-route"></i> Flight Tracker Contract v1.8</h4>
-                <p>Seguimiento de vuelos en tiempo real con datos IoT integrados.</p>
-                <button class="api-button" data-contract="flight-tracker" data-function="initiateFlight">
-                    Iniciar Vuelo
-                </button>
-                <button class="api-button" data-contract="flight-tracker" data-function="updateFlightData">
-                    Actualizar Datos
-                </button>
-                <button class="api-button" data-contract="flight-tracker" data-function="completeFlight">
-                    Completar Vuelo
-                </button>
-                <button class="api-button" data-contract="flight-tracker" data-function="getFlightHistory">
-                    Historial Vuelos
-                </button>
+            <div style="overflow-x: auto;">
+                <table class="aircraft-table">
+                    <thead>
+                        <tr>
+                            <th>Matrícula</th>
+                            <th>Tipo</th>
+                            <th>Estado</th>
+                            <th>Horas de Vuelo</th>
+                            <th>ROI (5 años)</th>
+                            <th>Ahorros YTD</th>
+                            <th>Última Actualización</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="aircraft-table-body">
+                        <tr>
+                            <td colspan="8" class="loading">Cargando datos de aeronaves...</td>
+                        </tr>
+                    </tbody>
+                </table>
             </div>
-
-            <div class="contract-section">
-                <h4><i class="fas fa-clipboard-check"></i> Compliance Contract v1.5</h4>
-                <p>Verificación automática de cumplimiento normativo (ANAC, FAA, ICAO, EASA).</p>
-                <button class="api-button" data-contract="compliance-check" data-function="checkCompliance">
-                    Verificar Cumplimiento
-                </button>
-                <button class="api-button" data-contract="compliance-check" data-function="validateCertifications">
-                    Validar Certificaciones
-                </button>
-                <button class="api-button" data-contract="compliance-check" data-function="generateAuditReport">
-                    Generar Auditoría
-                </button>
-            </div>
-
-            <div class="contract-section">
-                <h4><i class="fas fa-chart-line"></i> Economic Metrics Contract v2.0</h4>
-                <p>Cálculos de ROI y proyecciones financieras en tiempo real.</p>
-                <button class="api-button" data-contract="economic-metrics" data-function="calculateROI">
-                    Calcular ROI
-                </button>
-                <button class="api-button" data-contract="economic-metrics" data-function="recordSavings">
-                    Registrar Ahorros
-                </button>
-                <button class="api-button" data-contract="economic-metrics" data-function="generateProjections">
-                    Generar Proyecciones
-                </button>
-            </div>
-
-            <div class="contract-section">
-                <h4><i class="fas fa-certificate"></i> Certification Contract v1.3</h4>
-                <p>Gestión automatizada de certificaciones con alertas de vencimiento.</p>
-                <button class="api-button" data-contract="certification" data-function="issueCertificate">
-                    Emitir Certificado
-                </button>
-                <button class="api-button" data-contract="certification" data-function="renewCertificate">
-                    Renovar Certificado
-                </button>
-                <button class="api-button" data-contract="certification" data-function="getExpiringCertificates">
-                    Certificados por Vencer
-                </button>
-            </div>
-        </section>
-
-        <section>
-            <h2 class="section-title">ℹ️ Información del Sistema</h2>
-            <div style="background: white; padding: 20px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
-                <p><strong>Última Actualización:</strong> <span id="last-update"></span></p>
-                <p><strong>Versión del Sistema:</strong> 2.0.0</p>
-                <p><strong>Red Blockchain:</strong> Hyperledger Fabric 2.4</p>
-                <p><strong>Estado de Componentes:</strong></p>
-                <ul style="margin-left: 20px;">
-                    <li>Backend API: <span class="status-indicator status-online" id="backend-status">DEMO MODE</span></li>
-                    <li>Blockchain Network: <span class="status-indicator status-online" id="blockchain-status">SIMULATED</span></li>
-                    <li>IoT Simulator: <span class="status-indicator status-online" id="iot-status">ACTIVE</span></li>
-                    <li>Real-time Updates: <span class="status-indicator status-online" id="realtime-status">POLLING</span></li>
-                </ul>
-            </div>
-        </section>
-    </main>
-
-    <!-- JavaScript Dependencies -->
-    <script src="js/api.js?v=2024"></script>
-    <script src="js/charts.js?v=2024"></script>
-    <script src="js/smart-contracts.js?v=2024"></script>
-    <script src="js/dashboard.js?v=2024"></script>
+        </div>
+    </div>
 
     <script>
-        // Actualizar timestamp inmediatamente
-        document.getElementById('last-update').textContent = new Date().toLocaleString();
-        document.getElementById('current-time').textContent = new Date().toLocaleString();
-        
-        // Actualizar cada segundo
-        setInterval(() => {
-            document.getElementById('current-time').textContent = new Date().toLocaleString();
-        }, 1000);
-        
-        // Mostrar notificación de éxito
-        setTimeout(() => {
-            const notification = document.createElement('div');
-            notification.style.cssText = `
-                position: fixed; top: 20px; right: 20px; background: #d1fae5; 
-                color: #065f46; padding: 16px; border-radius: 8px; 
-                border-left: 4px solid #059669; z-index: 9999; font-weight: 500;
-                box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-            `;
-            notification.textContent = '✅ Dashboard Blockchain Aeronáutico v2.0 - Completamente Funcional';
-            document.body.appendChild(notification);
+        const CONFIG = {
+            sensors: {
+                temperature: { min: 750, max: 900, critical: 880, warning: 850, groundMin: 20, groundMax: 30, flightVariation: 20 },
+                vibration: { min: 0.1, max: 1.5, critical: 1.0, warning: 0.7, groundMin: 0.1, groundMax: 0.2, flightVariation: 0.2, defectiveVariation: 0.4, defectiveMin: 0.8 },
+                altitude: { min: 30000, max: 40000, variation: 2000 },
+                speed: { min: 450, max: 500, variation: 20 },
+                pressure: { ground: 14.7, flightMin: 35, flightMax: 45, variation: 2 },
+                fuel: { min: 5000, consumptionMin: 50, consumptionMax: 200 }
+            },
+            intervals: { contractSimulation: 8000, iotSensors: 3000, generalIot: 5000, detailedView: 2000, aircraftUpdate: 5000 },
+            blockchain: { initialHeight: 1847, dailyBlockIncrease: 12, gasRange: { min: 15000, max: 25000 }, transactionIncrement: { min: 1, max: 5 } },
+            contracts: {
+                registry: { initialTransactions: 847, initialTps: 4.2, initialIotSensors: 90, tpsVariation: 3 },
+                maintenance: { initialPredictions: 23, initialSavings: 2100000, savingsIncrement: 50000, costMultiplier: 0.1 },
+                compliance: { initialChecks: 1245, initialScore: 98.5, initialValidCerts: 47, totalCerts: 50, checksIncrement: 10, scoreVariation: 2 },
+                economic: { initialRoi: 315, initialPayback: 15.2, initialAnnualSavings: 4200000, roiVariation: 10, paybackVariation: 1, savingsIncrement: 100000 }
+            },
+            aircraft: { flightHoursIncrement: 2, updateProbability: 0.1, maintenanceDuration: { min: 48, max: 72 }, sensorCounts: { min: 88, max: 98 } },
+            ui: {
+                alertProbabilities: { registry: 0.3, maintenance: { critical: 880, warning: 850 }, compliance: 0.1, economic: 0.2 },
+                detailedSensorVariations: { temperature: 10, rpm: 100, efficiency: 4 }
+            }
+        };
+
+        const SimpleBlockchain = {
+            blocks: [],
+            pendingTransactions: [],
+
+            createGenesisBlock() {
+                const genesisBlock = {
+                    index: 0,
+                    timestamp: Date.now(),
+                    transactions: [],
+                    nonce: 0,
+                    hash: this.calculateHash(0, Date.now(), [], 0, '0'),
+                    previousHash: '0'
+                };
+                this.blocks.push(genesisBlock);
+            },
+
+            calculateHash(index, timestamp, transactions, nonce, previousHash) {
+                const data = index + timestamp + JSON.stringify(transactions) + nonce + previousHash;
+                let hash = 0;
+                for (let i = 0; i < data.length; i++) {
+                    const char = data.charCodeAt(i);
+                    hash = ((hash << 5) - hash) + char;
+                    hash = hash & hash;
+                }
+                return Math.abs(hash).toString(16);
+            },
+
+            getLatestBlock() {
+                return this.blocks[this.blocks.length - 1];
+            },
+
+            addTransaction(transaction) {
+                transaction.id = this.calculateHash(Date.now(), Math.random(), transaction, 0, '');
+                transaction.timestamp = Date.now();
+                transaction.status = 'pending';
+                
+                this.pendingTransactions.push(transaction);
+                return transaction.id;
+            },
+
+            minePendingTransactions() {
+                if (this.pendingTransactions.length === 0) return null;
+
+                const latestBlock = this.getLatestBlock();
+                const newBlock = {
+                    index: latestBlock.index + 1,
+                    timestamp: Date.now(),
+                    transactions: [...this.pendingTransactions],
+                    nonce: Math.floor(Math.random() * 1000000),
+                    previousHash: latestBlock.hash
+                };
+
+                newBlock.hash = this.calculateHash(newBlock.index, newBlock.timestamp, newBlock.transactions, newBlock.nonce, newBlock.previousHash);
+
+                this.pendingTransactions.forEach(tx => tx.status = 'confirmed');
+                
+                this.blocks.push(newBlock);
+                this.pendingTransactions = [];
+                
+                return newBlock;
+            },
+
+            getAllTransactions() {
+                const allTransactions = [];
+                this.blocks.forEach(block => {
+                    if (block.transactions) {
+                        allTransactions.push(...block.transactions);
+                    }
+                });
+                return allTransactions.concat(this.pendingTransactions);
+            },
+
+            getBlockchainHeight() {
+                return this.blocks.length;
+            }
+        };
+
+        const BlockchainAeronauticoSystem = {
+            startTime: Date.now(),
+            blockchain: SimpleBlockchain,
+
+            aircraftFleet: [
+                { registration: "LV-ABC", type: "B777F", manufacturer: "Boeing", status: "IN_FLIGHT", statusText: "Buenos Aires → Miami", flightHours: 8247, roi: 315, savings: 890000, lastUpdate: "2025-01-07 15:30", route: "EZE-MIA", altitude: 37000, speed: 485, fuelConsumption: 2540 },
+                { registration: "LV-XYZ", type: "A330F", manufacturer: "Airbus", status: "OPERATIONAL", statusText: "En Base - Listo", flightHours: 6892, roi: 298, savings: 745000, lastUpdate: "2025-01-07 14:45", route: "Base EZE", altitude: 0, speed: 0, fuelConsumption: 0 },
+                { registration: "LV-DEF", type: "B767F", manufacturer: "Boeing", status: "IN_FLIGHT", statusText: "São Paulo → Santiago", flightHours: 5934, roi: 267, savings: 658000, lastUpdate: "2025-01-07 15:22", route: "GRU-SCL", altitude: 35000, speed: 465, fuelConsumption: 2100 },
+                { registration: "LV-GHI", type: "B777F", manufacturer: "Boeing", status: "OPERATIONAL", statusText: "Preparación Pre-vuelo", flightHours: 7156, roi: 341, savings: 925000, lastUpdate: "2025-01-07 15:10", route: "EZE", altitude: 0, speed: 0, fuelConsumption: 0 },
+                { registration: "LV-JKL", type: "A330F", manufacturer: "Airbus", status: "OPERATIONAL", statusText: "Disponible", flightHours: 4567, roi: 285, savings: 720000, lastUpdate: "2025-01-07 13:55", route: "Base EZE", altitude: 0, speed: 0, fuelConsumption: 0 }
+            ],
+
+            aircraftDetailed: {
+                'LV-ABC': { sensors: { engineTemp: 847, altitude: 37000, speed: 485, fuel: 24500, vibration: 0.8, pressure: 42.5, rpm1: 3420, rpm2: 3435, efficiency: 98.5, externalTemp: -65, humidity: 87, cargoTemp: 185 }, status: 'IN_FLIGHT', route: 'EZE-MIA' },
+                'LV-XYZ': { sensors: { engineTemp: 22, altitude: 0, speed: 0, fuel: 52000, vibration: 0.1, pressure: 14.7, rpm1: 0, rpm2: 0, efficiency: 100, externalTemp: 22, humidity: 45, cargoTemp: 18 }, status: 'OPERATIONAL', route: 'Base EZE' },
+                'LV-DEF': { sensors: { engineTemp: 825, altitude: 35000, speed: 465, fuel: 18200, vibration: 1.2, pressure: 38.5, rpm1: 2850, rpm2: 2920, efficiency: 96.2, externalTemp: -58, humidity: 75, cargoTemp: -5 }, status: 'IN_FLIGHT', route: 'GRU-SCL' }
+            },
+
+            contractStates: {
+                registry: { transactions: CONFIG.contracts.registry.initialTransactions, tps: CONFIG.contracts.registry.initialTps, iotSensors: CONFIG.contracts.registry.initialIotSensors, alerts: ['normal'], logs: [] },
+                maintenance: { predictions: CONFIG.contracts.maintenance.initialPredictions, savings: CONFIG.contracts.maintenance.initialSavings, temperature: CONFIG.sensors.temperature.warning, vibration: CONFIG.sensors.vibration.min, alerts: ['normal'], logs: [] },
+                compliance: { checks: CONFIG.contracts.compliance.initialChecks, score: CONFIG.contracts.compliance.initialScore, validCerts: CONFIG.contracts.compliance.initialValidCerts, totalCerts: CONFIG.contracts.compliance.totalCerts, alerts: ['warning'], logs: [] },
+                economic: { roi: CONFIG.contracts.economic.initialRoi, payback: CONFIG.contracts.economic.initialPayback, annualSavings: CONFIG.contracts.economic.initialAnnualSavings, alerts: ['normal'], logs: [] }
+            },
+
+            init() {
+                console.log('🚀 Inicializando Sistema Blockchain Aeronáutico...');
+                
+                this.blockchain.createGenesisBlock();
+                this.startBlockMining();
+                
+                this.loadAircraftTable();
+                this.setupEventListeners();
+                this.startIoTSimulation();
+                this.initializeSmartContracts();
+                this.updateRealKPIs();
+                this.startKPIUpdates();
+                console.log('✅ Sistema inicializado correctamente');
+            },
+
+            startBlockMining() {
+                setInterval(() => {
+                    const newBlock = this.blockchain.minePendingTransactions();
+                    if (newBlock) {
+                        console.log(`⛏️ Nuevo bloque minado: #${newBlock.index}`);
+                    }
+                }, 15000);
+            },
+
+            recordContractOperation(contractName, operation, target, details, gasUsed) {
+                const transaction = {
+                    type: 'smart_contract',
+                    contract: contractName,
+                    operation: operation,
+                    target: target,
+                    details: details,
+                    gasUsed: gasUsed || Math.floor(Math.random() * (CONFIG.blockchain.gasRange.max - CONFIG.blockchain.gasRange.min)) + CONFIG.blockchain.gasRange.min,
+                    from: 'system',
+                    to: contractName,
+                    value: 0
+                };
+
+                return this.blockchain.addTransaction(transaction);
+            },
+
+            initializeSmartContracts() {
+                this.updateContractDisplays();
+                this.startContractSimulation();
+                this.startAircraftIoTSimulation();
+            },
+
+            startKPIUpdates() {
+                setInterval(() => {
+                    this.updateRealKPIs();
+                }, CONFIG.intervals.contractSimulation);
+            },
+
+            updateRealKPIs() {
+                document.getElementById('total-aircraft').textContent = this.aircraftFleet.length;
+                
+                const activeFlights = this.aircraftFleet.filter(a => a.status === 'IN_FLIGHT').length;
+                document.getElementById('active-flights').textContent = activeFlights;
+                
+                const avgROI = Math.round(this.aircraftFleet.reduce((sum, a) => sum + a.roi, 0) / this.aircraftFleet.length);
+                document.getElementById('total-roi').textContent = `${avgROI}%`;
+                
+                const totalSavings = this.aircraftFleet.reduce((sum, a) => sum + a.savings, 0);
+                document.getElementById('annual-savings').textContent = `$${(totalSavings / 1000000).toFixed(1)}M`;
+                
+                const maintenanceDue = this.aircraftFleet.filter(a => a.status === 'MAINTENANCE').length;
+                document.getElementById('maintenance-due').textContent = maintenanceDue;
+                
+                const blockchainHeight = this.blockchain.getBlockchainHeight();
+                document.getElementById('blockchain-height').textContent = blockchainHeight.toLocaleString();
+            },
+
+            updateContractDisplays() {
+                this.updateRegistryContract();
+                this.updateMaintenanceContract();
+                this.updateComplianceContract();
+                this.updateEconomicContract();
+            },
+
+            updateRegistryContract() {
+                const state = this.contractStates.registry;
+                document.getElementById('registry-transactions').textContent = state.transactions;
+                document.getElementById('registry-tps').textContent = state.tps.toFixed(1);
+                document.getElementById('registry-iot-data').textContent = `${state.iotSensors} sensores activos`;
+                
+                this.updateContractAlerts('registry', state.alerts);
+                this.updateContractLogs('registry', state.logs.slice(-3));
+            },
+
+            updateMaintenanceContract() {
+                const state = this.contractStates.maintenance;
+                document.getElementById('maintenance-predictions').textContent = state.predictions;
+                document.getElementById('maintenance-savings').textContent = `$${(state.savings / 1000000).toFixed(1)}M`;
+                document.getElementById('maintenance-iot-data').textContent = `Temp: ${state.temperature}°C, Vibr: ${state.vibration}mm/s`;
+                
+                this.updateContractAlerts('maintenance', state.alerts);
+                this.updateContractLogs('maintenance', state.logs.slice(-3));
+            },
+
+            updateComplianceContract() {
+                const state = this.contractStates.compliance;
+                document.getElementById('compliance-checks').textContent = state.checks.toLocaleString();
+                document.getElementById('compliance-score').textContent = `${state.score}%`;
+                document.getElementById('compliance-iot-data').textContent = `Cert. vigentes: ${state.validCerts}/${state.totalCerts}`;
+                
+                this.updateContractAlerts('compliance', state.alerts);
+                this.updateContractLogs('compliance', state.logs.slice(-3));
+            },
+
+            updateEconomicContract() {
+                const state = this.contractStates.economic;
+                document.getElementById('economic-roi').textContent = `${state.roi}%`;
+                document.getElementById('economic-payback').textContent = state.payback.toString();
+                document.getElementById('economic-iot-data').textContent = `Ahorro: $${(state.annualSavings / 1000000).toFixed(1)}M anual`;
+                
+                this.updateContractAlerts('economic', state.alerts);
+                this.updateContractLogs('economic', state.logs.slice(-3));
+            },
+
+            updateContractAlerts(contractName, alertTypes) {
+                const alertElements = {
+                    'registry': ['registry-alert-1', 'registry-alert-2'],
+                    'maintenance': ['maintenance-alert-1', 'maintenance-alert-2', 'maintenance-alert-3'],
+                    'compliance': ['compliance-alert-1', 'compliance-alert-2', 'compliance-alert-3'],
+                    'economic': ['economic-alert-1', 'economic-alert-2', 'economic-alert-3']
+                };
+
+                alertElements[contractName].forEach(alertId => {
+                    const element = document.getElementById(alertId);
+                    if (element) {
+                        element.style.display = 'none';
+                    }
+                });
+
+                alertTypes.forEach((alertType, index) => {
+                    const alertId = alertElements[contractName][index];
+                    if (alertId && document.getElementById(alertId)) {
+                        document.getElementById(alertId).style.display = 'flex';
+                    }
+                });
+            },
+
+            updateContractLogs(contractName, logs) {
+                const logElement = document.getElementById(`${contractName}-log`);
+                if (logElement && logs.length > 0) {
+                    logElement.innerHTML = logs.map(log => 
+                        `<div class="transaction-item">
+                            <span class="tx-time">${log.time}</span> - ${log.action}(<span class="tx-id">${log.target}</span>) | ${log.details}
+                        </div>`
+                    ).join('');
+                }
+            },
+
+            startContractSimulation() {
+                setInterval(() => {
+                    this.simulateContractActivity();
+                }, CONFIG.intervals.contractSimulation);
+            },
+
+            simulateContractActivity() {
+                this.simulateRegistryActivity();
+                this.simulateMaintenanceActivity();
+                this.simulateComplianceActivity();
+                this.simulateEconomicActivity();
+                this.updateContractDisplays();
+            },
+
+            simulateRegistryActivity() {
+                const state = this.contractStates.registry;
+                
+                const actions = ['updateAircraft', 'registerFlight', 'validateCertification'];
+                const aircraftIds = ['LV-ABC', 'LV-XYZ', 'LV-DEF', 'LV-GHI', 'LV-JKL'];
+                const action = actions[Math.floor(Math.random() * actions.length)];
+                const target = aircraftIds[Math.floor(Math.random() * aircraftIds.length)];
+                
+                const transactionId = this.recordContractOperation('AircraftRegistry', action, target, 'Aircraft data updated');
+                
+                const allTransactions = this.blockchain.getAllTransactions();
+                const registryTransactions = allTransactions.filter(tx => tx.contract === 'AircraftRegistry');
+                state.transactions = registryTransactions.length;
+                state.tps = parseFloat((registryTransactions.length / ((Date.now() - this.startTime) / 1000)).toFixed(1));
+                
+                if (Math.random() < CONFIG.ui.alertProbabilities.registry) {
+                    state.alerts = ['normal', 'warning'];
+                } else {
+                    state.alerts = ['normal'];
+                }
+                
+                const newLog = {
+                    time: new Date().toLocaleTimeString('es-AR', { hour12: false }),
+                    action: action,
+                    target: target,
+                    details: `Gas: ${Math.floor(Math.random() * 10000) + 15000}`
+                };
+                state.logs.push(newLog);
+                if (state.logs.length > 10) state.logs.shift();
+            },
+
+            simulateMaintenanceActivity() {
+                const state = this.contractStates.maintenance;
+                
+                const actions = ['scheduleMaintenance', 'recordSensorData', 'calculateSavings'];
+                const targets = ['LV-ABC', 'ENGINE_2', 'FLEET'];
+                const actionIndex = Math.floor(Math.random() * actions.length);
+                const action = actions[actionIndex];
+                const target = targets[actionIndex];
+                
+                state.temperature = CONFIG.sensors.temperature.min + Math.floor(Math.random() * (CONFIG.sensors.temperature.max - CONFIG.sensors.temperature.min));
+                state.vibration = parseFloat((Math.random() * CONFIG.sensors.vibration.max + CONFIG.sensors.vibration.min).toFixed(1));
+                
+                const maintenanceSaving = Math.floor(Math.random() * CONFIG.contracts.maintenance.savingsIncrement);
+                state.savings += maintenanceSaving;
+                
+                const transactionId = this.recordContractOperation('MaintenanceContract', action, target, `Saved: $${maintenanceSaving}`);
+                
+                if (state.temperature > CONFIG.ui.alertProbabilities.maintenance.critical) {
+                    state.alerts = ['normal', 'warning', 'critical'];
+                } else if (state.temperature > CONFIG.ui.alertProbabilities.maintenance.warning) {
+                    state.alerts = ['normal', 'warning'];
+                } else {
+                    state.alerts = ['normal'];
+                }
+                
+                const details = action === 'calculateSavings' ? `$${(state.savings / 1000).toFixed(0)}K` : 
+                              action === 'recordSensorData' ? `Temp: ${state.temperature}°C` : 'Predictivo';
+                const newLog = {
+                    time: new Date().toLocaleTimeString('es-AR', { hour12: false }),
+                    action: action,
+                    target: target,
+                    details: details
+                };
+                state.logs.push(newLog);
+                if (state.logs.length > 10) state.logs.shift();
+            },
+
+            simulateComplianceActivity() {
+                const state = this.contractStates.compliance;
+                
+                const actions = ['checkCompliance', 'renewCertificate', 'generateReport'];
+                const targets = ['FLEET', 'LV-XYZ', 'MONTHLY'];
+                const actionIndex = Math.floor(Math.random() * actions.length);
+                const action = actions[actionIndex];
+                const target = targets[actionIndex];
+                
+                state.checks += Math.floor(Math.random() * CONFIG.contracts.compliance.checksIncrement) + 1;
+                
+                if (action === 'renewCertificate') {
+                    state.validCerts = Math.min(CONFIG.contracts.compliance.totalCerts, state.validCerts + 1);
+                } else if (Math.random() < CONFIG.ui.alertProbabilities.compliance) {
+                    state.validCerts = Math.max(CONFIG.contracts.compliance.totalCerts - 5, state.validCerts - 1);
+                }
+                
+                state.score = parseFloat(((state.validCerts / CONFIG.contracts.compliance.totalCerts) * 100).toFixed(1));
+                
+                const transactionId = this.recordContractOperation('ComplianceContract', action, target, `Score: ${state.score}%`);
+                
+                state.alerts = state.score < 98 || state.validCerts < (CONFIG.contracts.compliance.totalCerts - 3) ? 
+                              ['warning', 'normal'] : ['warning', 'normal'];
+                
+                const details = ['ANAC/FAA', 'Aprobado', 'Enviado'][actionIndex];
+                const newLog = {
+                    time: new Date().toLocaleTimeString('es-AR', { hour12: false }),
+                    action: action,
+                    target: target,
+                    details: details
+                };
+                state.logs.push(newLog);
+                if (state.logs.length > 10) state.logs.shift();
+            },
+
+            simulateEconomicActivity() {
+                const state = this.contractStates.economic;
+                
+                const totalROI = this.aircraftFleet.reduce((sum, aircraft) => sum + aircraft.roi, 0);
+                const avgROI = totalROI / this.aircraftFleet.length;
+                state.roi = Math.round(avgROI);
+                
+                const totalSavings = this.aircraftFleet.reduce((sum, aircraft) => sum + aircraft.savings, 0);
+                state.annualSavings = totalSavings;
+                
+                const avgInvestment = 5000000;
+                state.payback = parseFloat((avgInvestment / (state.annualSavings / 12)).toFixed(1));
+                
+                const actions = ['calculateROI', 'recordSavings', 'updateProjections'];
+                const targets = ['FLEET', 'LV-ABC', 'Q1_2025'];
+                const actionIndex = Math.floor(Math.random() * actions.length);
+                const action = actions[actionIndex];
+                const target = targets[actionIndex];
+                
+                const transactionId = this.recordContractOperation('EconomicContract', action, target, `ROI: ${state.roi}%`);
+                
+                if (state.roi < 280) {
+                    state.alerts = ['normal', 'normal', 'warning'];
+                } else {
+                    state.alerts = ['normal', 'normal'];
+                }
+                
+                const details = action === 'calculateROI' ? `${state.roi}% promedio` : 
+                              action === 'recordSavings' ? `${Math.floor(Math.random() * 100)}K` : `${(totalSavings / 1000000).toFixed(2)}M`;
+                const newLog = {
+                    time: new Date().toLocaleTimeString('es-AR', { hour12: false }),
+                    action: action,
+                    target: target,
+                    details: details
+                };
+                state.logs.push(newLog);
+                if (state.logs.length > 10) state.logs.shift();
+            },
+
+            startIoTSimulation() {
+                setInterval(() => {
+                    this.updateIoTSensors();
+                }, CONFIG.intervals.iotSensors);
+                
+                setInterval(() => {
+                    this.updateDetailedSensors();
+                }, CONFIG.intervals.detailedView);
+            },
+
+            updateIoTSensors() {
+                this.aircraftFleet.forEach(aircraft => {
+                    if (aircraft.status === 'IN_FLIGHT') {
+                        this.updateFlightSensors(aircraft);
+                    } else {
+                        this.updateGroundSensors(aircraft);
+                    }
+                });
+                
+                this.updateContractStates();
+            },
+
+            updateFlightSensors(aircraft) {
+                const sensors = this.aircraftDetailed[aircraft.registration].sensors;
+                
+                // Simular cambios realistas durante vuelo
+                sensors.engineTemp = Math.max(CONFIG.sensors.temperature.min, 
+                    Math.min(CONFIG.sensors.temperature.max, 
+                        sensors.engineTemp + (Math.random() - 0.5) * CONFIG.sensors.temperature.flightVariation));
+                
+                sensors.altitude = Math.max(CONFIG.sensors.altitude.min,
+                    Math.min(CONFIG.sensors.altitude.max,
+                        sensors.altitude + (Math.random() - 0.5) * CONFIG.sensors.altitude.variation));
+                
+                sensors.speed = Math.max(CONFIG.sensors.speed.min,
+                    Math.min(CONFIG.sensors.speed.max,
+                        sensors.speed + (Math.random() - 0.5) * CONFIG.sensors.speed.variation));
+                
+                // Consumo de combustible
+                const consumption = CONFIG.sensors.fuel.consumptionMin + Math.random() * 
+                    (CONFIG.sensors.fuel.consumptionMax - CONFIG.sensors.fuel.consumptionMin);
+                sensors.fuel = Math.max(CONFIG.sensors.fuel.min, sensors.fuel - consumption);
+                
+                // Vibración especial para LV-DEF (problema simulado)
+                if (aircraft.registration === 'LV-DEF') {
+                    sensors.vibration = Math.max(CONFIG.sensors.vibration.defectiveMin,
+                        sensors.vibration + (Math.random() - 0.3) * CONFIG.sensors.vibration.defectiveVariation);
+                } else {
+                    sensors.vibration = Math.max(CONFIG.sensors.vibration.min,
+                        Math.min(CONFIG.sensors.vibration.max,
+                            sensors.vibration + (Math.random() - 0.5) * CONFIG.sensors.vibration.flightVariation));
+                }
+                
+                sensors.pressure = CONFIG.sensors.pressure.flightMin + 
+                    Math.random() * (CONFIG.sensors.pressure.flightMax - CONFIG.sensors.pressure.flightMin);
+                
+                // Actualizar UI
+                this.updateSensorUI(aircraft.registration, sensors);
+                
+                // Registrar en blockchain si hay cambios significativos
+                if (Math.random() < 0.3) {
+                    this.recordContractOperation('MaintenanceContract', 'recordSensorData', 
+                        aircraft.registration, `Temp: ${Math.round(sensors.engineTemp)}°C`);
+                }
+            },
+
+            updateGroundSensors(aircraft) {
+                const sensors = this.aircraftDetailed[aircraft.registration].sensors;
+                
+                sensors.engineTemp = CONFIG.sensors.temperature.groundMin + 
+                    Math.random() * (CONFIG.sensors.temperature.groundMax - CONFIG.sensors.temperature.groundMin);
+                sensors.altitude = 0;
+                sensors.speed = 0;
+                sensors.pressure = CONFIG.sensors.pressure.ground;
+                sensors.vibration = CONFIG.sensors.vibration.groundMin + 
+                    Math.random() * (CONFIG.sensors.vibration.groundMax - CONFIG.sensors.vibration.groundMin);
+                
+                // No consumo de combustible en tierra
+                if (sensors.fuel < 45000) {
+                    sensors.fuel += Math.random() * 1000; // Simulación de carga de combustible
+                }
+                
+                this.updateSensorUI(aircraft.registration, sensors);
+            },
+
+            updateSensorUI(registration, sensors) {
+                const prefix = registration.toLowerCase().split('-')[1];
+                
+                const elements = {
+                    [`${prefix}-engine-temp`]: Math.round(sensors.engineTemp),
+                    [`${prefix}-altitude`]: sensors.altitude.toLocaleString(),
+                    [`${prefix}-speed`]: Math.round(sensors.speed),
+                    [`${prefix}-fuel`]: sensors.fuel.toLocaleString(),
+                    [`${prefix}-vibration`]: sensors.vibration.toFixed(1),
+                    [`${prefix}-pressure`]: sensors.pressure.toFixed(1)
+                };
+                
+                Object.entries(elements).forEach(([id, value]) => {
+                    const element = document.getElementById(id);
+                    if (element) {
+                        element.textContent = value;
+                        
+                        // Aplicar clases de alerta
+                        element.className = 'sensor-value';
+                        if (id.includes('vibration') && parseFloat(value) > CONFIG.sensors.vibration.critical) {
+                            element.classList.add('sensor-critical');
+                        } else if (id.includes('vibration') && parseFloat(value) > CONFIG.sensors.vibration.warning) {
+                            element.classList.add('sensor-warning');
+                        } else if (id.includes('temp') && parseFloat(value) > CONFIG.sensors.temperature.critical) {
+                            element.classList.add('sensor-critical');
+                        } else if (id.includes('temp') && parseFloat(value) > CONFIG.sensors.temperature.warning) {
+                            element.classList.add('sensor-warning');
+                        }
+                    }
+                });
+            },
+
+            updateDetailedSensors() {
+                Object.keys(this.aircraftDetailed).forEach(registration => {
+                    const aircraft = this.aircraftDetailed[registration];
+                    const sensors = aircraft.sensors;
+                    
+                    // RPM solo activo en vuelo
+                    if (aircraft.status === 'IN_FLIGHT') {
+                        sensors.rpm1 = 2500 + Math.random() * 1000;
+                        sensors.rpm2 = 2500 + Math.random() * 1000;
+                        sensors.efficiency = 94 + Math.random() * 6;
+                        sensors.externalTemp = -70 + Math.random() * 20;
+                        sensors.humidity = 60 + Math.random() * 40;
+                        
+                        if (registration === 'LV-DEF') {
+                            sensors.rpm2 += 200; // Motor problemático
+                        }
+                    } else {
+                        sensors.rpm1 = 0;
+                        sensors.rpm2 = 0;
+                        sensors.efficiency = 100;
+                        sensors.externalTemp = 20 + Math.random() * 10;
+                        sensors.humidity = 40 + Math.random() * 20;
+                    }
+                    
+                    sensors.cargoTemp = aircraft.status === 'IN_FLIGHT' ? 
+                        (-10 + Math.random() * 20) : (15 + Math.random() * 10);
+                });
+            },
+
+            updateContractStates() {
+                // Actualizar estados de contratos basado en datos IoT
+                const flightAircraft = this.aircraftFleet.filter(a => a.status === 'IN_FLIGHT');
+                
+                if (flightAircraft.length > 0) {
+                    const avgTemp = flightAircraft.reduce((sum, a) => {
+                        const sensors = this.aircraftDetailed[a.registration].sensors;
+                        return sum + sensors.engineTemp;
+                    }, 0) / flightAircraft.length;
+                    
+                    const avgVibration = flightAircraft.reduce((sum, a) => {
+                        const sensors = this.aircraftDetailed[a.registration].sensors;
+                        return sum + sensors.vibration;
+                    }, 0) / flightAircraft.length;
+                    
+                    this.contractStates.maintenance.temperature = Math.round(avgTemp);
+                    this.contractStates.maintenance.vibration = parseFloat(avgVibration.toFixed(1));
+                }
+            },
+
+            startAircraftIoTSimulation() {
+                setInterval(() => {
+                    this.simulateFlightOperations();
+                }, CONFIG.intervals.aircraftUpdate);
+            },
+
+            simulateFlightOperations() {
+                this.aircraftFleet.forEach(aircraft => {
+                    // Incrementar horas de vuelo para aeronaves en vuelo
+                    if (aircraft.status === 'IN_FLIGHT') {
+                        aircraft.flightHours += CONFIG.aircraft.flightHoursIncrement / 12; // Cada 5 segundos
+                        
+                        // Simular posibles cambios de estado
+                        if (Math.random() < 0.002) { // 0.2% posibilidad de aterrizar
+                            aircraft.status = 'OPERATIONAL';
+                            aircraft.statusText = 'Aterrizaje completado';
+                            this.recordContractOperation('AircraftRegistry', 'completeFlight', 
+                                aircraft.registration, 'Flight completed successfully');
+                        }
+                    }
+                    
+                    // Actualizar ROI basado en eficiencia
+                    const sensors = this.aircraftDetailed[aircraft.registration].sensors;
+                    if (sensors.efficiency) {
+                        aircraft.roi = Math.round(280 + (sensors.efficiency - 95) * 10);
+                    }
+                    
+                    // Calcular ahorros dinámicos
+                    aircraft.savings = Math.round(aircraft.flightHours * 120 + aircraft.roi * 1000);
+                    
+                    aircraft.lastUpdate = new Date().toISOString().slice(0, 16).replace('T', ' ');
+                });
+                
+                this.updateFleetMetrics();
+                this.updateAircraftTable();
+            },
+
+            updateFleetMetrics() {
+                const statusCounts = {
+                    OPERATIONAL: 0,
+                    IN_FLIGHT: 0,
+                    MAINTENANCE: 0,
+                    GROUNDED: 0
+                };
+                
+                this.aircraftFleet.forEach(aircraft => {
+                    statusCounts[aircraft.status]++;
+                });
+                
+                document.getElementById('operational-count').textContent = statusCounts.OPERATIONAL;
+                document.getElementById('inflight-count').textContent = statusCounts.IN_FLIGHT;
+                document.getElementById('maintenance-count').textContent = statusCounts.MAINTENANCE;
+                document.getElementById('grounded-count').textContent = statusCounts.GROUNDED;
+            },
+
+            loadAircraftTable() {
+                setTimeout(() => {
+                    this.updateAircraftTable();
+                }, 1500);
+            },
+
+            updateAircraftTable() {
+                const tbody = document.getElementById('aircraft-table-body');
+                const searchValue = document.getElementById('searchInput')?.value.toLowerCase() || '';
+                const statusFilter = document.getElementById('statusFilter')?.value || '';
+                const typeFilter = document.getElementById('typeFilter')?.value || '';
+                
+                let filteredAircraft = this.aircraftFleet.filter(aircraft => {
+                    const matchesSearch = aircraft.registration.toLowerCase().includes(searchValue) ||
+                                        aircraft.type.toLowerCase().includes(searchValue) ||
+                                        aircraft.statusText.toLowerCase().includes(searchValue);
+                    const matchesStatus = !statusFilter || aircraft.status === statusFilter;
+                    const matchesType = !typeFilter || aircraft.type === typeFilter;
+                    
+                    return matchesSearch && matchesStatus && matchesType;
+                });
+                
+                tbody.innerHTML = filteredAircraft.map(aircraft => {
+                    const statusClass = aircraft.status.toLowerCase().replace('_', '-');
+                    return `
+                        <tr>
+                            <td><strong>${aircraft.registration}</strong></td>
+                            <td>${aircraft.manufacturer} ${aircraft.type}</td>
+                            <td><span class="status-badge status-${statusClass}">${aircraft.statusText}</span></td>
+                            <td>${aircraft.flightHours.toLocaleString()} hrs</td>
+                            <td><span class="roi-value">${aircraft.roi}%</span></td>
+                            <td>${(aircraft.savings / 1000).toFixed(0)}K</td>
+                            <td>${aircraft.lastUpdate}</td>
+                            <td>
+                                <div class="action-buttons">
+                                    <button class="action-btn" onclick="viewAircraftDetails('${aircraft.registration}')">Ver</button>
+                                    <button class="action-btn" onclick="downloadAircraftReport('${aircraft.registration}')">Reporte</button>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+                
+                if (filteredAircraft.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="8" style="text-align: center; color: #a0a0a0;">No se encontraron aeronaves con los filtros aplicados</td></tr>';
+                }
+            },
+
+            setupEventListeners() {
+                const searchInput = document.getElementById('searchInput');
+                const statusFilter = document.getElementById('statusFilter');
+                const typeFilter = document.getElementById('typeFilter');
+                
+                if (searchInput) {
+                    searchInput.addEventListener('input', () => {
+                        this.updateAircraftTable();
+                    });
+                }
+                
+                if (statusFilter) {
+                    statusFilter.addEventListener('change', () => {
+                        this.updateAircraftTable();
+                    });
+                }
+                
+                if (typeFilter) {
+                    typeFilter.addEventListener('change', () => {
+                        this.updateAircraftTable();
+                    });
+                }
+            }
+        };
+
+        // Funciones globales para interactividad
+        function toggleDetailedView(aircraftId) {
+            const detailedView = document.getElementById(`detailed-${aircraftId}`);
+            const button = document.querySelector(`[onclick="toggleDetailedView('${aircraftId}')"]`);
             
-            setTimeout(() => notification.remove(), 5000);
-        }, 1000);
+            if (detailedView.classList.contains('expanded')) {
+                detailedView.classList.remove('expanded');
+                button.textContent = button.textContent.replace('Ocultar', 'Ver');
+            } else {
+                detailedView.classList.add('expanded');
+                button.textContent = button.textContent.replace('Ver', 'Ocultar');
+                
+                // Iniciar actualización de sensores detallados
+                startDetailedSensorUpdates(aircraftId);
+            }
+        }
+
+        function startDetailedSensorUpdates(aircraftId) {
+            const interval = setInterval(() => {
+                const detailedView = document.getElementById(`detailed-${aircraftId}`);
+                if (!detailedView.classList.contains('expanded')) {
+                    clearInterval(interval);
+                    return;
+                }
+                
+                updateDetailedSensorValues(aircraftId);
+            }, CONFIG.intervals.detailedView);
+        }
+
+        function updateDetailedSensorValues(aircraftId) {
+            const aircraft = BlockchainAeronauticoSystem.aircraftDetailed[aircraftId];
+            if (!aircraft) return;
+            
+            const sensors = aircraft.sensors;
+            const prefix = aircraftId.toLowerCase().split('-')[1];
+            
+            // Elementos de sensores detallados específicos por aeronave
+            const detailedElements = {
+                [`${prefix}-motor1-temp`]: Math.round(sensors.engineTemp + (Math.random() - 0.5) * 10),
+                [`${prefix}-motor2-temp`]: Math.round(sensors.engineTemp + (Math.random() - 0.5) * 10),
+                [`${prefix}-cabin-pressure`]: sensors.pressure.toFixed(1),
+                [`${prefix}-rpm1`]: sensors.rpm1 ? Math.round(sensors.rpm1) : 0,
+                [`${prefix}-rpm2`]: sensors.rpm2 ? Math.round(sensors.rpm2) : 0,
+                [`${prefix}-efficiency`]: sensors.efficiency.toFixed(1) + '%',
+                [`${prefix}-external-temp`]: Math.round(sensors.externalTemp),
+                [`${prefix}-humidity`]: Math.round(sensors.humidity) + '%',
+                [`${prefix}-cargo-temp`]: Math.round(sensors.cargoTemp)
+            };
+            
+            // Buscar y actualizar elementos que existan en el DOM
+            document.querySelectorAll(`#detailed-${aircraftId} .sensor-detail-value`).forEach((element, index) => {
+                const values = Object.values(detailedElements);
+                if (values[index] !== undefined) {
+                    element.textContent = values[index];
+                    
+                    // Aplicar alertas críticas
+                    element.className = 'sensor-detail-value';
+                    if ((index === 4 && aircraft.status === 'IN_FLIGHT' && aircraftId === 'LV-DEF') ||
+                        (index === 1 && sensors.engineTemp > CONFIG.sensors.temperature.warning)) {
+                        element.classList.add(sensors.engineTemp > CONFIG.sensors.temperature.critical ? 'sensor-critical' : 'sensor-warning');
+                    }
+                }
+            });
+        }
+
+        function refreshAircraftData() {
+            const button = document.querySelector('.refresh-btn');
+            button.textContent = '⏳ Actualizando...';
+            button.disabled = true;
+            
+            setTimeout(() => {
+                // Simular cambios menores en la flota
+                BlockchainAeronauticoSystem.aircraftFleet.forEach(aircraft => {
+                    if (Math.random() < CONFIG.aircraft.updateProbability) {
+                        aircraft.flightHours += Math.random() * 10;
+                        aircraft.savings += Math.random() * 10000;
+                    }
+                });
+                
+                BlockchainAeronauticoSystem.updateAircraftTable();
+                BlockchainAeronauticoSystem.updateRealKPIs();
+                
+                // Registrar actualización en blockchain
+                BlockchainAeronauticoSystem.recordContractOperation('AircraftRegistry', 'refreshFleetData', 'ALL', 'Manual refresh triggered');
+                
+                button.textContent = '🔄 Actualizar';
+                button.disabled = false;
+            }, 2000);
+        }
+
+        function viewAircraftDetails(registration) {
+            const aircraft = BlockchainAeronauticoSystem.aircraftFleet.find(a => a.registration === registration);
+            if (aircraft) {
+                alert(`Detalles de ${registration}:\n\nTipo: ${aircraft.manufacturer} ${aircraft.type}\nEstado: ${aircraft.statusText}\nHoras de Vuelo: ${aircraft.flightHours.toLocaleString()}\nROI: ${aircraft.roi}%\nAhorros YTD: ${(aircraft.savings / 1000).toFixed(0)}K\n\nHash Blockchain: ${document.querySelector(`[data-aircraft="${registration}"] .blockchain-hash`)?.textContent || 'N/A'}`);
+            }
+        }
+
+        function downloadAircraftReport(registration) {
+            const aircraft = BlockchainAeronauticoSystem.aircraftFleet.find(a => a.registration === registration);
+            if (aircraft) {
+                const reportData = {
+                    registration: aircraft.registration,
+                    type: `${aircraft.manufacturer} ${aircraft.type}`,
+                    status: aircraft.statusText,
+                    flightHours: aircraft.flightHours,
+                    roi: aircraft.roi,
+                    savings: aircraft.savings,
+                    lastUpdate: aircraft.lastUpdate,
+                    sensors: BlockchainAeronauticoSystem.aircraftDetailed[registration]?.sensors || {},
+                    blockchain: {
+                        hash: document.querySelector(`[data-aircraft="${registration}"] .blockchain-hash`)?.textContent || 'N/A',
+                        blocks: BlockchainAeronauticoSystem.blockchain.getBlockchainHeight(),
+                        transactions: BlockchainAeronauticoSystem.blockchain.getAllTransactions().filter(tx => tx.target === registration).length
+                    }
+                };
+                
+                const reportJson = JSON.stringify(reportData, null, 2);
+                const blob = new Blob([reportJson], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `reporte_${registration}_${new Date().toISOString().slice(0, 10)}.json`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                
+                // Registrar descarga en blockchain
+                BlockchainAeronauticoSystem.recordContractOperation('ComplianceContract', 'generateReport', registration, 'Detailed report generated');
+            }
+        }
+
+        // Simulación de problemas y mantenimiento predictivo
+        function simulateMaintenanceEvent() {
+            const randomAircraft = BlockchainAeronauticoSystem.aircraftFleet[
+                Math.floor(Math.random() * BlockchainAeronauticoSystem.aircraftFleet.length)
+            ];
+            
+            if (randomAircraft.status !== 'MAINTENANCE' && Math.random() < 0.1) {
+                randomAircraft.status = 'MAINTENANCE';
+                randomAircraft.statusText = 'Mantenimiento Predictivo';
+                
+                BlockchainAeronauticoSystem.recordContractOperation('MaintenanceContract', 
+                    'scheduleEmergencyMaintenance', randomAircraft.registration, 
+                    'Predictive AI detected anomaly');
+                
+                console.log(`🔧 Mantenimiento predictivo activado para ${randomAircraft.registration}`);
+                
+                // Volver a operacional después de tiempo simulado
+                setTimeout(() => {
+                    randomAircraft.status = 'OPERATIONAL';
+                    randomAircraft.statusText = 'Mantenimiento Completado';
+                    randomAircraft.savings += Math.floor(Math.random() * 200000) + 50000;
+                    
+                    BlockchainAeronauticoSystem.recordContractOperation('MaintenanceContract', 
+                        'completeMaintenance', randomAircraft.registration, 
+                        `Savings: ${Math.floor(randomAircraft.savings / 1000)}K`);
+                    
+                    console.log(`✅ Mantenimiento completado para ${randomAircraft.registration}`);
+                }, Math.random() * 30000 + 10000); // 10-40 segundos
+            }
+        }
+
+        // Inicialización automática cuando se carga la página
+        document.addEventListener('DOMContentLoaded', () => {
+            BlockchainAeronauticoSystem.init();
+            
+            // Simular eventos de mantenimiento periódicos
+            setInterval(simulateMaintenanceEvent, 45000);
+            
+            // Simular nuevos bloques en blockchain
+            setInterval(() => {
+                const randomTransactions = Math.floor(Math.random() * 5) + 1;
+                for (let i = 0; i < randomTransactions; i++) {
+                    const operations = ['updateAircraft', 'recordSensorData', 'validateCompliance', 'calculateROI'];
+                    const aircraftIds = ['LV-ABC', 'LV-XYZ', 'LV-DEF', 'LV-GHI', 'LV-JKL'];
+                    const contracts = ['AircraftRegistry', 'MaintenanceContract', 'ComplianceContract', 'EconomicContract'];
+                    
+                    BlockchainAeronauticoSystem.recordContractOperation(
+                        contracts[Math.floor(Math.random() * contracts.length)],
+                        operations[Math.floor(Math.random() * operations.length)],
+                        aircraftIds[Math.floor(Math.random() * aircraftIds.length)],
+                        'Automated blockchain operation'
+                    );
+                }
+            }, 12000);
+            
+            console.log('🌐 Dashboard Blockchain Aeronáutico completamente inicializado');
+        });
     </script>
 </body>
 </html>

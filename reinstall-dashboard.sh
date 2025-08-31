@@ -879,4 +879,4 @@ if [ -f "js/dashboard.js" ]; then
 else
     echo "❌ Error: No se pudo crear dashboard.js"
     exit 1
-fi 
+fi
